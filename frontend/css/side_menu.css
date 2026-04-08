@@ -1,0 +1,212 @@
+/* ========================================
+   ATDS - Side Menu Styles
+   ======================================== */
+
+/* Consistent Sidebar Navigation across all files */
+.sidebar-nav {
+    flex: 1;
+    padding: 20px 12px;
+    overflow-y: auto;
+}
+
+.nav-section {
+    margin-bottom: 24px;
+}
+
+.nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 0 12px;
+    margin-bottom: 8px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    color: var(--gray-400);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 10px;
+    transition: all 0.2s;
+    margin-bottom: 4px;
+}
+
+.nav-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--white);
+}
+
+.nav-item.active {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%);
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 3px;
+    height: 24px;
+    background: var(--gradient);
+    border-radius: 0 4px 4px 0;
+}
+
+/* Light Mode Overrides for Navigation */
+[data-theme="light"] .nav-item {
+    color: var(--gray-600);
+}
+
+[data-theme="light"] .nav-item:hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--black);
+}
+
+[data-theme="light"] .nav-item.active {
+    background: rgba(14, 165, 233, 0.1);
+    /* light sky blue bg */
+    color: var(--accent);
+    /* sky-500 text */
+}
+
+[data-theme="light"] .nav-section-title {
+    color: var(--gray-400);
+}
+
+/* Page Specific Content Styles */
+
+/* Blocked IPs */
+.blocked-ip-grid {
+    display: grid;
+    gap: 16px;
+}
+
+.ip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ip-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.ip-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.ip-addr {
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--white);
+}
+
+.block-reason {
+    font-size: 13px;
+    color: var(--gray-400);
+}
+
+.unblock-btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--white);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.unblock-btn:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+/* Settings Form */
+.settings-form {
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+}
+
+.form-input {
+    padding: 12px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--white);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-input:focus {
+    border-color: var(--accent);
+}
+
+.form-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+}
+
+/* Telegram Config */
+.telegram-preview {
+    background: #f0f2f5; /* Telegram Web bg color */
+    padding: 24px;
+    border-radius: 12px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--border);
+}
+
+.chat-bubble {
+    background: #ffffff;
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: #000000;
+    font-size: 14px;
+    max-width: 80%;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] .telegram-preview {
+    background: #0f0f0f; /* Dark Telegram bg */
+    border-color: #2a3942;
+}
+
+[data-theme="dark"] .chat-bubble {
+    background: #212121;
+    color: #ffffff;
+}

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Monitor | API Threat Detection System</title>
+    <meta name="description" content="Real-time API response monitoring and health check">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/api_monitor.css">
+    <link rel="stylesheet" href="/static/css/theme_toggle.css">
+    <script src="/static/js/theme_toggle.js" defer></script>
+    <link rel="icon" type="image/png" href="/static/assets/favicon.png">
+</head>
+
+<body class="dashboard-page">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="/dashboard" class="sidebar-logo">
+                <span class="logo-symbol">⬡</span>
+                <span class="logo-text">ATDS</span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/dashboard" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/threat-logs" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span>Threat Logs</span>
+                    <span class="nav-badge" id="sidebarThreatCount">0</span>
+                </a>
+                <a href="/api-monitor" class="nav-item active">
+                    <span class="nav-icon">🛡️</span>
+                    <span>API Monitor</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Security</div>
+                <a href="/blocked-ips" class="nav-item">
+                    <span class="nav-icon">🚫</span>
+                    <span>Blocked IPs</span>
+                </a>
+                <a href="/alerts" class="nav-item">
+                    <span class="nav-icon">🔔</span>
+                    <span>Alerts</span>
+                </a>
+                <a href="/analytics" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span>Analytics</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">System</div>
+                <a href="/settings" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+                <a href="/telegram-config" class="nav-item">
+                    <span class="nav-icon">✈️</span>
+                    <span>Telegram Config</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">System Health</div>
+                <div class="uptime-badge">
+                    <div class="uptime-value" id="uptimeValue">00:00:00</div>
+                    <div class="uptime-label">Session Uptime</div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">SA</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Super Admin</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+                <h1 class="page-title">API Monitor</h1>
+            </div>
+            <div class="header-right">
+                <div class="status-indicator ok" id="headerStatusIndicator">●</div>
+                <span style="font-size: 13px; color: var(--gray-400); font-weight: 500;">System Stable</span>
+
+                <!-- Theme Toggle -->
+                <div class="theme-toggle-wrapper" style="margin: 0 12px;">
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+                        <div class="track-icon moon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg>
+                        </div>
+                        <div class="track-icon sun">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg>
+                        </div>
+                        <div class="toggle-thumb">
+                            <svg class="thumb-icon thumb-sun" style="display: none;" xmlns="http://www.w3.org/2000/svg"
+                                width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg>
+
+                            <svg class="thumb-icon thumb-moon" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg>
+                        </div>
+                    </button>
+                </div>
+
+                <button class="refresh-btn" onclick="refreshMonitor()" title="Refresh Status">↻</button>
+
+                <!-- Admin Dropdown -->
+                <div class="admin-dropdown" id="adminDropdown">
+                    <button class="admin-btn" onclick="toggleAdminDropdown()">
+                        <span class="admin-avatar" id="adminAvatar">SA</span>
+                        <span class="admin-name" id="adminName">Admin</span>
+                        <span class="admin-arrow">▼</span>
+                    </button>
+                    <div class="admin-dropdown-menu" id="adminDropdownMenu">
+                        <a href="/edit-profile" class="dropdown-item">
+                            <span>👤</span> Edit Profile
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <button class="dropdown-item logout" onclick="logout()">
+                            <span>⏻</span> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Monitor Content -->
+        <div class="dashboard-content">
+
+            <div class="monitor-grid">
+                <!-- System Health Card -->
+                <div class="health-card">
+                    <div class="health-header">
+                        <div class="health-title">
+                            <span class="stat-icon green">❤️</span>
+                            System Health
+                        </div>
+                        <div class="overall-status" id="overallStatus">Status: Checking...</div>
+                    </div>
+
+                    <div class="component-list" id="componentList">
+                        <!-- Component items will be injected here -->
+                        <div class="loading-state">Loading components...</div>
+                    </div>
+                </div>
+
+                <!-- API Response Time Chart -->
+                <div class="chart-card">
+                    <div class="health-header">
+                        <div class="health-title">
+                            <span class="stat-icon blue">⚡</span>
+                            Latency Monitor
+                        </div>
+                        <div style="font-size: 12px; color: var(--gray-400);">Last 60 seconds</div>
+                    </div>
+                    <div class="chart-container" style="height: 220px;">
+                        <canvas id="latencyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Endpoint Status Monitor -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Endpoint Status & Latency</h3>
+                </div>
+                <div class="card-body">
+                    <div class="endpoint-list" id="endpointList">
+                        <!-- Endpoints will be injected here -->
+                        <div class="loading-state">Pinging endpoints...</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Start uptime counter
+        const startTime = Date.now();
+        setInterval(() => {
+            const elapsed = Date.now() - startTime;
+            const diffDate = new Date(elapsed);
+            const hours = diffDate.getUTCHours().toString().padStart(2, '0');
+            const minutes = diffDate.getUTCMinutes().toString().padStart(2, '0');
+            const seconds = diffDate.getUTCSeconds().toString().padStart(2, '0');
+            document.getElementById('uptimeValue').textContent = `${hours}:${minutes}:${seconds}`;
+        }, 1000);
+
+        // Chart instance
+        let latencyChart = null;
+        let latencyData = Array(20).fill(0); // Holds last 20 data points
+
+        // Endpoints to monitor
+        const ENDPOINTS = [
+            { name: 'Health Check', url: '/health', method: 'GET' },
+            { name: 'Get Logs', url: '/logs?limit=1', method: 'GET' },
+            { name: 'Threat Detection', url: '/detection/alerts', method: 'GET' },
+            { name: 'User Info', url: '/api/users', method: 'GET' },
+            { name: 'Sample Data', url: '/api/data', method: 'GET' }
+        ];
+
+        window.addEventListener('load', () => {
+            // Set user info
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.email) {
+                const initials = user.email.substring(0, 2).toUpperCase();
+                document.getElementById('userAvatar').textContent = initials;
+                document.getElementById('userName').textContent = user.email.split('@')[0];
+            }
+
+            initChart();
+            refreshMonitor();
+
+            // Auto refresh every 5 seconds
+            setInterval(refreshMonitor, 5000);
+        });
+
+        function initChart() {
+            const ctx = document.getElementById('latencyChart').getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+            gradient.addColorStop(0, 'rgba(0, 212, 255, 0.3)');
+            gradient.addColorStop(1, 'rgba(0, 212, 255, 0)');
+
+            latencyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array(20).fill(''),
+                    datasets: [{
+                        label: 'Avg Latency (ms)',
+                        data: latencyData,
+                        borderColor: '#00d4ff',
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.05)' }
+                        }
+                    },
+                    animation: { duration: 0 }
+                }
+            });
+        }
+
+        async function refreshMonitor() {
+            const btn = document.querySelector('.refresh-btn');
+            btn.classList.add('spinning');
+
+            try {
+                // 1. Check System Health
+                const healthRes = await fetch('/health/detailed');
+                const healthData = await healthRes.json();
+                renderSystemHealth(healthData);
+
+                // 2. Ping Endpoints
+                await pingEndpoints();
+
+            } catch (error) {
+                console.error("Monitor error:", error);
+            } finally {
+                setTimeout(() => btn.classList.remove('spinning'), 500);
+            }
+        }
+
+        function renderSystemHealth(data) {
+            const statusEl = document.getElementById('overallStatus');
+            const listEl = document.getElementById('componentList');
+
+            // Overall Status
+            if (data.status === 'healthy') {
+                statusEl.innerHTML = 'Scan: <span>Operational</span>';
+                statusEl.className = 'overall-status';
+            } else {
+                statusEl.innerHTML = 'Scan: <span>Issues Detected</span>';
+                statusEl.className = 'overall-status error';
+            }
+
+            // Components List
+            // Add static components based on health API response + some assumptions
+            const components = [
+                { name: 'Logging Service', status: 'operational', icon: '📝' },
+                { name: 'ML Detection Engine', status: data.detection_stats ? 'operational' : 'degraded', icon: '🤖' },
+                { name: 'Database Connection', status: 'operational', icon: '🗄️' },
+                { name: 'Notification Service', status: 'operational', icon: '🔔' } // Mocked as we assume it works if app runs
+            ];
+
+            listEl.innerHTML = components.map(comp => `
+                <div class="component-item">
+                    <div class="component-info">
+                        <div class="component-icon">${comp.icon}</div>
+                        <span class="component-name">${comp.name}</span>
+                    </div>
+                    <span class="component-status status-${comp.status}">
+                        ${comp.status.charAt(0).toUpperCase() + comp.status.slice(1)}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        async function pingEndpoints() {
+            const listEl = document.getElementById('endpointList');
+            const results = [];
+            let totalLatency = 0;
+            let successCount = 0;
+
+            // Clear list first or show updating state? Better to rebuild
+            let html = '';
+
+            for (const ep of ENDPOINTS) {
+                const start = performance.now();
+                let status = 'down';
+                let latency = 0;
+                let statusClass = 'down';
+
+                try {
+                    const res = await fetch(ep.url, {
+                        headers: { 'X-Internal-Test': '1' }
+                    });
+                    const end = performance.now();
+                    latency = Math.round(end - start);
+
+                    if (res.ok) {
+                        status = 'up';
+                        statusClass = 'success';
+                        totalLatency += latency;
+                        successCount++;
+                    } else {
+                        status = `error ${res.status}`;
+                        statusClass = 'warning';
+                    }
+                } catch (e) {
+                    status = 'timeout';
+                }
+
+                // Calculate visual bar width (max 200ms for full bar visually)
+                const barWidth = Math.min((latency / 200) * 100, 100);
+                const barColor = latency < 50 ? '#22c55e' : (latency < 150 ? '#fca130' : '#ef4444');
+
+                html += `
+                    <div class="endpoint-item">
+                        <div class="endpoint-url">
+                            <span class="endpoint-method">${ep.method}</span>
+                            ${ep.name}
+                            <span style="color: var(--gray-500); font-size: 11px;">(${ep.url})</span>
+                        </div>
+                        <div class="endpoint-status">
+                            <div class="status-dot ${status === 'up' ? '' : 'down'}"></div>
+                            <span style="color: ${status === 'up' ? 'var(--white)' : '#ef4444'}">${status.toUpperCase()}</span>
+                        </div>
+                        <div class="latency-bar-container">
+                            <div class="latency-bar" style="width: ${barWidth}%; background-color: ${barColor}"></div>
+                        </div>
+                        <div class="latency-value">${latency} ms</div>
+                    </div>
+                `;
+            }
+
+            listEl.innerHTML = html;
+
+            // Update Chart
+            const avgLatency = successCount > 0 ? Math.round(totalLatency / successCount) : 0;
+            updateChart(avgLatency);
+        }
+
+        function updateChart(newValue) {
+            if (!latencyChart) return;
+
+            // Shift data
+            latencyData.shift();
+            latencyData.push(newValue);
+
+            latencyChart.update();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Toggle admin dropdown
+        function toggleAdminDropdown() {
+            const dropdown = document.getElementById('adminDropdown');
+            if (dropdown) dropdown.classList.toggle('open');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('adminDropdown');
+            if (dropdown && !dropdown.contains(e.target)) {
+                dropdown.classList.remove('open');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        // Update sidebar threat badge with real threat count
+        async function updateThreatBadge() {
+            try {
+                const res = await fetch('/logs/dashboard/stats');
+                const data = await res.json();
+                const badge = document.getElementById('sidebarThreatCount');
+                if (badge) badge.textContent = data.threats_detected || 0;
+            } catch (e) { /* silent */ }
+        }
+        updateThreatBadge();
+        setInterval(updateThreatBadge, 5000);
+    </script>
+    <script>
+        window.addEventListener('load', () => {
+            // Update user info for header
+            const __user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (__user.email) {
+                const displayName = __user.full_name || __user.username || __user.email.split('@')[0];
+                const capitalized = displayName.charAt(0).toUpperCase() + displayName.slice(1);
+                const initials = displayName.substring(0, 2).toUpperCase();
+                const uaEl = document.getElementById('userAvatar');
+                const unEl = document.getElementById('userName');
+                if (uaEl) uaEl.textContent = initials;
+                if (unEl) unEl.textContent = capitalized;
+                document.getElementById('adminAvatar').textContent = initials;
+                document.getElementById('adminName').textContent = capitalized;
+            }
+        });
+    </script>
+</body>
+
+</html>

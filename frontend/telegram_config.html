@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Telegram Config | API Threat Detection System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/side_menu.css">
+    <link rel="stylesheet" href="/static/css/theme_toggle.css">
+    <script src="/static/js/theme_toggle.js" defer></script>
+    <link rel="icon" type="image/png" href="/static/assets/favicon.png">
+</head>
+
+<body class="dashboard-page">
+    <aside class="sidebar">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar-header">
+            <a href="/dashboard" class="sidebar-logo">
+                <span class="logo-symbol">⬡</span>
+                <span class="logo-text">ATDS</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/dashboard" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/threat-logs" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span>Threat Logs</span>
+                    <span class="nav-badge" id="sidebarThreatCount">0</span>
+                </a>
+                <a href="/api-monitor" class="nav-item">
+                    <span class="nav-icon">🛡️</span>
+                    <span>API Monitor</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Security</div>
+                <a href="/blocked-ips" class="nav-item">
+                    <span class="nav-icon">🚫</span>
+                    <span>Blocked IPs</span>
+                </a>
+                <a href="/alerts" class="nav-item">
+                    <span class="nav-icon">🔔</span>
+                    <span>Alerts</span>
+                </a>
+                <a href="/analytics" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span>Analytics</span>
+                </a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">System</div>
+                <a href="/settings" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+                <a href="/telegram-config" class="nav-item active">
+                    <span class="nav-icon">✈️</span>
+                    <span>Telegram Config</span>
+                </a>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">SA</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Super Admin</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-left">
+                <h1 class="page-title">Telegram Status & Testing</h1>
+            </div>
+            <div class="header-right">
+                <!-- Theme Toggle -->
+                <div class="theme-toggle-wrapper">
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+                        <div class="track-icon moon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg></div>
+                        <div class="track-icon sun"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg></div>
+                        <div class="toggle-thumb">
+                            <svg class="thumb-icon thumb-sun" style="display: none;" xmlns="http://www.w3.org/2000/svg"
+                                width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg>
+                            <svg class="thumb-icon thumb-moon" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Admin Dropdown -->
+                <div class="admin-dropdown" id="adminDropdown">
+                    <button class="admin-btn" onclick="toggleAdminDropdown()">
+                        <span class="admin-avatar" id="adminAvatar">SA</span>
+                        <span class="admin-name" id="adminName">Admin</span>
+                        <span class="admin-arrow">▼</span>
+                    </button>
+                    <div class="admin-dropdown-menu" id="adminDropdownMenu">
+                        <a href="/edit-profile" class="dropdown-item">
+                            <span>👤</span> Edit Profile
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <button class="dropdown-item logout" onclick="logout()">
+                            <span>⏻</span> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <div class="tg-container">
+
+                <!-- Status Card -->
+                <div class="tg-card">
+                    <div class="tg-card-header">
+                        <div class="tg-card-icon blue">✈️</div>
+                        <div>
+                            <h3>Telegram Bot Connection</h3>
+                            <p>Status of your configured Telegram bot for alerts</p>
+                        </div>
+                    </div>
+                    <div class="tg-card-body">
+                        <div class="tg-status-box checking" id="statusBox">
+                            <div class="tg-status-icon" id="statusIcon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="tg-status-text" id="statusText">Checking connection...</div>
+                                <div class="tg-status-desc" id="statusDesc">Communicating with Telegram API server</div>
+                            </div>
+                        </div>
+
+                        <div class="tg-info-grid" id="botInfo" style="display: none;">
+                            <div class="tg-info-row">
+                                <span class="tg-info-label">Bot Name</span>
+                                <span class="tg-info-value" id="botName">-</span>
+                            </div>
+                            <div class="tg-info-row">
+                                <span class="tg-info-label">Username</span>
+                                <span class="tg-info-value" id="botUsername">-</span>
+                            </div>
+                            <div class="tg-info-row">
+                                <span class="tg-info-label">Environment Target</span>
+                                <span class="tg-info-value">.env (Configured Chat ID)</span>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
+                            <button class="btn-tg-action btn-tg-secondary" onclick="checkStatus()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                Refresh Status
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testing Card -->
+                <div class="tg-card">
+                    <div class="tg-card-header">
+                        <div class="tg-card-icon purple">🧪</div>
+                        <div>
+                            <h3>Integration Testing</h3>
+                            <p>Send a simulated alert to your configured channel</p>
+                        </div>
+                    </div>
+                    <div class="tg-card-body">
+
+                        <div class="tg-preview-container">
+                            <div class="tg-chat-bubble">
+                                <strong>🔴 API THREAT ALERT 🔴</strong>
+                                <b>Severity:</b> HIGH<br>
+                                <b>Threat Type:</b> TEST_ALERT<br>
+                                <div class="tg-divider"></div>
+                                📍 <b>Details:</b><br>
+                                • IP: <code>127.0.0.1</code><br>
+                                • Endpoint: <code>/test/connection</code><br>
+                                • Message: <code id="previewMessage">This is a test message...</code>
+                            </div>
+                        </div>
+
+                        <div class="tg-input-group">
+                            <label>Custom Message (Optional)</label>
+                            <input type="text" class="tg-input" id="testMessageInput"
+                                placeholder="Type a custom message for the alert...">
+                        </div>
+
+                        <div style="display: flex; justify-content: flex-end;">
+                            <button class="btn-tg-action btn-tg-primary" id="sendBtn" onclick="sendTestMessage()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                </svg>
+                                Send Test Alert
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+    <script>
+        function logout() { localStorage.removeItem('access_token'); window.location.href = '/login'; }
+
+        function toggleSidebar() {
+            document.querySelector('.sidebar').classList.toggle('open');
+        }
+
+        function toggleAdminDropdown() {
+            document.getElementById('adminDropdown').classList.toggle('open');
+        }
+
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('adminDropdown');
+            if (dropdown && !dropdown.contains(e.target) && !e.target.closest('.admin-btn')) {
+                dropdown.classList.remove('open');
+            }
+        });
+
+        // Auto-check on load
+        window.addEventListener('load', checkStatus);
+
+        async function checkStatus() {
+            const statusBox = document.getElementById('statusBox');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusText = document.getElementById('statusText');
+            const statusDesc = document.getElementById('statusDesc');
+            const botInfo = document.getElementById('botInfo');
+
+            statusBox.className = "tg-status-box checking";
+            statusIcon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>';
+            statusText.textContent = "Checking connection...";
+            statusDesc.textContent = "Communicating with Telegram API server";
+
+            try {
+                const response = await fetch('/api/telegram/status');
+                const data = await response.json();
+
+                if (data.status === 'success' && data.connected) {
+                    statusBox.className = "tg-status-box success";
+                    statusIcon.innerHTML = "✓";
+                    statusText.textContent = "Connected Successfully";
+                    statusDesc.textContent = "Your bot is online and ready to send alerts.";
+
+                    document.getElementById('botName').textContent = data.bot_name;
+                    document.getElementById('botUsername').textContent = "@" + data.username;
+                    botInfo.style.display = 'grid';
+                } else {
+                    throw new Error(data.message || "Connection failed");
+                }
+            } catch (error) {
+                statusBox.className = "tg-status-box error";
+                statusIcon.innerHTML = "✕";
+                statusText.textContent = "Connection Failed";
+                statusDesc.textContent = "Please check your Bot Token and Chat ID in .env";
+                botInfo.style.display = 'none';
+                console.error(error);
+            }
+        }
+
+        async function sendTestMessage() {
+            const btn = document.getElementById('sendBtn');
+            const message = document.getElementById('testMessageInput').value || "This is a test message from your API Threat Detection System...";
+
+            btn.disabled = true;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg> Sending...';
+
+            try {
+                const response = await fetch('/api/telegram/test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+
+                if (data.status === 'success' || data.status === 'simulated') {
+                    showToast("Test message sent successfully!", "success");
+                } else {
+                    showToast("Failed to send: " + (data.message || "Unknown error"), "error");
+                }
+            } catch (error) {
+                showToast("Error: " + error.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        function showToast(message, type) {
+            let toast = document.getElementById('tgToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'tgToast';
+                document.body.appendChild(toast);
+            }
+
+            toast.className = "tg-toast " + type;
+            toast.innerHTML = type === 'success'
+                ? "<span>✓</span> " + message
+                : "<span>✕</span> " + message;
+
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        // Update preview text on input
+        document.getElementById('testMessageInput').addEventListener('input', function (e) {
+            const val = e.target.value || "This is a test message...";
+            document.getElementById('previewMessage').textContent = val;
+        });
+    </script>
+    <style>
+        /* ===== Container Layout ===== */
+        .tg-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: row;
+            gap: 24px;
+            width: 100%;
+        }
+
+        /* ===== Cards ===== */
+        .tg-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .tg-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 28px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tg-card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .tg-card-icon.blue {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .tg-card-icon.purple {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            color: #a855f7;
+        }
+
+        .tg-card-header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .tg-card-header p {
+            margin: 2px 0 0 0;
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .tg-card-body {
+            padding: 28px;
+        }
+
+        /* ===== Status Box ===== */
+        .tg-status-box {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 24px;
+            border-radius: 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-bottom: 24px;
+        }
+
+        .tg-status-box.checking {
+            background: rgba(59, 130, 246, 0.05);
+            border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        .tg-status-box.success {
+            background: rgba(34, 197, 94, 0.08);
+            border-color: rgba(34, 197, 94, 0.25);
+        }
+
+        .tg-status-box.error {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.25);
+        }
+
+        .tg-status-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: var(--surface);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+
+        .checking .tg-status-icon {
+            color: #60a5fa;
+        }
+
+        .success .tg-status-icon {
+            color: #22c55e;
+        }
+
+        .error .tg-status-icon {
+            color: #ef4444;
+        }
+
+        .checking .tg-status-icon svg {
+            animation: spin 1.5s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .tg-status-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .tg-status-desc {
+            font-size: 12px;
+            color: var(--gray-400);
+            margin-top: 2px;
+        }
+
+        /* ===== Info Grid ===== */
+        .tg-info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .tg-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .tg-info-label {
+            font-size: 13px;
+            color: var(--gray-400);
+            font-weight: 500;
+        }
+
+        .tg-info-value {
+            font-size: 14px;
+            color: var(--white);
+            font-family: 'Courier New', monospace;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== Chat Preview ===== */
+        .tg-preview-container {
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+            margin-bottom: 24px;
+        }
+
+        .tg-preview-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.02' fill-rule='evenodd'%3E%3Ccircle cx='3' cy='3' r='3'/%3E%3Ccircle cx='13' cy='13' r='3'/%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+            z-index: 0;
+        }
+
+        .tg-chat-bubble {
+            background: #1e293b;
+            border-radius: 14px;
+            border-bottom-left-radius: 4px;
+            padding: 16px;
+            color: #f8fafc;
+            font-size: 14px;
+            line-height: 1.5;
+            max-width: 90%;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tg-chat-bubble strong {
+            color: #ef4444;
+            font-size: 15px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .tg-chat-bubble b {
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .tg-chat-bubble code {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .tg-divider {
+            height: 1px;
+            background: #334155;
+            margin: 12px 0;
+        }
+
+        /* ===== Form Actions ===== */
+        .tg-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tg-input-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tg-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--white);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        .tg-input:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+            background: rgba(168, 85, 247, 0.03);
+        }
+
+        .btn-tg-action {
+            padding: 10px 24px;
+            color: #fff;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-family: inherit;
+            border: none;
+        }
+
+        .btn-tg-primary {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-tg-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-tg-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--gray-300);
+        }
+
+        .btn-tg-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+        }
+
+        /* ===== Toast Notification ===== */
+        .tg-toast {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(-12px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tg-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tg-toast.success {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            color: #22c55e;
+        }
+
+        .tg-toast.error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+        }
+
+        @media (max-width: 900px) {
+            .tg-container {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .tg-info-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .tg-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+    <script>
+
+        // Update sidebar threat badge with real threat count
+        async function updateThreatBadge() {
+            try {
+                const res = await fetch('/logs/dashboard/stats');
+                const data = await res.json();
+                const badge = document.getElementById('sidebarThreatCount');
+                if (badge) badge.textContent = data.threats_detected || 0;
+            } catch (e) { /* silent */ }
+        }
+        updateThreatBadge();
+        setInterval(updateThreatBadge, 5000);
+    </script>
+    <script>
+        window.addEventListener('load', () => {
+            // Update user info for header
+            const __user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (__user.email) {
+                const displayName = __user.full_name || __user.username || __user.email.split('@')[0];
+                const capitalized = displayName.charAt(0).toUpperCase() + displayName.slice(1);
+                const initials = displayName.substring(0, 2).toUpperCase();
+                const uaEl = document.getElementById('userAvatar');
+                const unEl = document.getElementById('userName');
+                if (uaEl) uaEl.textContent = initials;
+                if (unEl) unEl.textContent = capitalized;
+                document.getElementById('adminAvatar').textContent = initials;
+                document.getElementById('adminName').textContent = capitalized;
+            }
+        });
+    </script>
+</body>
+
+</html>

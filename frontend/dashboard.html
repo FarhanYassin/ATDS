@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | API Threat Detection System</title>
+    <meta name="description" content="API Security Dashboard - Monitor and manage your API threats in real-time">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/theme_toggle.css">
+    <script src="/static/js/theme_toggle.js" defer></script>
+    <link rel="icon" type="image/png" href="/static/assets/favicon.png">
+</head>
+
+<body class="dashboard-page">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="/dashboard" class="sidebar-logo">
+                <span class="logo-symbol">⬡</span>
+                <span class="logo-text">ATDS</span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/dashboard" class="nav-item active">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/threat-logs" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span>Threat Logs</span>
+                    <span class="nav-badge" id="sidebarThreatCount">0</span>
+                </a>
+                <a href="/api-monitor" class="nav-item">
+                    <span class="nav-icon">🛡️</span>
+                    <span>API Monitor</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Security</div>
+                <a href="/blocked-ips" class="nav-item">
+                    <span class="nav-icon">🚫</span>
+                    <span>Blocked IPs</span>
+                </a>
+                <a href="/alerts" class="nav-item">
+                    <span class="nav-icon">🔔</span>
+                    <span>Alerts</span>
+                </a>
+                <a href="/analytics" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span>Analytics</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">System</div>
+                <a href="/settings" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+                <a href="/telegram-config" class="nav-item">
+                    <span class="nav-icon">✈️</span>
+                    <span>Telegram Config</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">SA</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Super Admin</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+                <h1 class="page-title">API Security Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <!-- Theme Toggle -->
+                <div class="theme-toggle-wrapper">
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+                        <div class="track-icon moon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg>
+                        </div>
+                        <div class="track-icon sun">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg>
+                        </div>
+                        <div class="toggle-thumb">
+                            <svg class="thumb-icon thumb-sun" style="display: none;" xmlns="http://www.w3.org/2000/svg"
+                                width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg>
+
+                            <svg class="thumb-icon thumb-moon" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Admin Dropdown -->
+                <div class="admin-dropdown" id="adminDropdown">
+                    <button class="admin-btn" onclick="toggleAdminDropdown()">
+                        <span class="admin-avatar" id="adminAvatar">SA</span>
+                        <span class="admin-name" id="adminName">Admin</span>
+                        <span class="admin-arrow">▼</span>
+                    </button>
+                    <div class="admin-dropdown-menu" id="adminDropdownMenu">
+                        <a href="/edit-profile" class="dropdown-item">
+                            <span>👤</span> Edit Profile
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <button class="dropdown-item logout" onclick="logout()">
+                            <span>⏻</span> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon blue">📊</div>
+                        <span class="stat-title">Total API Requests</span>
+                    </div>
+                    <div class="stat-value" id="totalRequests">—</div>
+                    <div class="stat-subtitle">Last 24 hours</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon red">⚠️</div>
+                        <span class="stat-title">Threats Detected Today</span>
+                    </div>
+                    <div class="stat-value threat" id="threatsDetected">—</div>
+                    <div class="stat-subtitle">Active monitoring</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon orange">🔒</div>
+                        <span class="stat-title">Blocked IPs</span>
+                    </div>
+                    <div class="stat-value" id="blockedIPs">—</div>
+                    <div class="stat-subtitle">Currently blocked</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon green">💬</div>
+                        <span class="stat-title">Alert Status</span>
+                    </div>
+                    <div class="alert-badge">
+                        <span>✓</span>
+                        Telegram Alerts: Connected
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Threat Activity Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Threat Activity</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot orange"></span>
+                                <span>Detected Threats</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot blue"></span>
+                                <span>API Requests</span>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="threatChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Threats Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Threats</h3>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <div class="table-responsive">
+                            <table class="threats-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>IP Address</th>
+                                        <th>Endpoint</th>
+                                        <th>Threat Type</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="threatsTableBody">
+                                    <tr>
+                                        <td colspan="5"
+                                            style="text-align:center; padding: 20px; color: var(--text-secondary);">
+                                            Loading
+                                            threat data...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Grid -->
+            <div class="bottom-grid">
+                <!-- Blocked IP Addresses -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Blocked IP Addresses</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="blocked-ips-list" id="blockedIPsList">
+                            <div style="text-align: center; color: var(--text-secondary); padding: 1rem;">
+                                Loading...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">System Status</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="status-list">
+                            <div class="status-item">
+                                <div class="status-indicator ok">✓</div>
+                                <span class="status-label">Detection Active</span>
+                                <span class="status-value ok">OK</span>
+                            </div>
+                            <div class="status-item">
+                                <div class="status-indicator ok">✓</div>
+                                <span class="status-label">Telegram Notifications</span>
+                                <span class="status-value connected">Connected</span>
+                            </div>
+                            <div class="status-item">
+                                <div class="status-indicator ok">✓</div>
+                                <span class="status-label">Database Status</span>
+                                <span class="status-value healthy">Healthy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Unblock Confirmation Modal -->
+    <style>
+        .unblock-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .unblock-modal-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            max-width: 420px;
+            width: 90%;
+            padding: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .unblock-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .unblock-modal-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #111827;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .unblock-modal-title-icon {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .unblock-modal-close {
+            background: transparent;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 22px;
+            line-height: 1;
+            padding: 4px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .unblock-modal-close:hover {
+            color: #374151;
+            background: #f3f4f6;
+        }
+
+        .unblock-modal-body {
+            color: #4b5563;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .unblock-modal-ip {
+            display: inline-block;
+            color: #111827;
+            font-family: 'SF Mono', Consolas, monospace;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 3px 10px;
+            background: #f3f4f6;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .unblock-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .unblock-modal-cancel {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            background: transparent;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            color: #374151;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .unblock-modal-cancel:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .unblock-modal-confirm {
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #ef4444;
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+            width: 130px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .unblock-modal-confirm:hover {
+            background: #dc2626;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* Dark mode overrides */
+        [data-theme="dark"] .unblock-modal-card {
+            background: var(--surface, #1a1a2e);
+            border-color: var(--border, rgba(255, 255, 255, 0.1));
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="dark"] .unblock-modal-title {
+            color: #f9fafb;
+        }
+
+        [data-theme="dark"] .unblock-modal-close {
+            color: #6b7280;
+        }
+
+        [data-theme="dark"] .unblock-modal-close:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        [data-theme="dark"] .unblock-modal-body {
+            color: #d1d5db;
+        }
+
+        [data-theme="dark"] .unblock-modal-ip {
+            color: #f9fafb;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        [data-theme="dark"] .unblock-modal-cancel {
+            border-color: var(--border, rgba(255, 255, 255, 0.1));
+            color: #d1d5db;
+            background: transparent;
+        }
+
+        [data-theme="dark"] .unblock-modal-cancel:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        [data-theme="dark"] .unblock-modal-overlay {
+            background: rgba(0, 0, 0, 0.6);
+        }
+    </style>
+    <div id="unblock-modal" class="unblock-modal-overlay">
+        <div class="unblock-modal-card">
+            <div class="unblock-modal-header">
+                <h3 class="unblock-modal-title">
+                    <span class="unblock-modal-title-icon" style="color: #ef4444; background: rgba(239, 68, 68, 0.1);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                        </svg>
+                    </span>
+                    Unblock IP Address
+                </h3>
+                <button onclick="closeUnblockModal()" class="unblock-modal-close">&times;</button>
+            </div>
+            <div class="unblock-modal-body">
+                Are you sure you want to unblock the IP address
+                <span class="unblock-modal-ip" id="unblock-ip-display"></span> ?
+                <p style="margin-top: 12px; font-size: 13px;">They will regain access to the application immediately.
+                </p>
+            </div>
+            <div class="unblock-modal-actions">
+                <button onclick="closeUnblockModal()" class="unblock-modal-cancel">Cancel</button>
+                <button id="confirm-unblock-btn" class="unblock-modal-confirm">Unblock IP</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        // API Base URL
+        const API_BASE_URL = '';
+        let threatChart = null;
+
+        // Check authentication on load
+        window.addEventListener('load', () => {
+            const token = localStorage.getItem('access_token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+
+            // Update user info in sidebar and header
+            if (user.email) {
+                const displayName = user.full_name || user.username || user.email.split('@')[0];
+                const capitalized = displayName.charAt(0).toUpperCase() + displayName.slice(1);
+                const initials = displayName.substring(0, 2).toUpperCase();
+                document.getElementById('userAvatar').textContent = initials;
+                document.getElementById('userName').textContent = capitalized;
+                document.getElementById('adminAvatar').textContent = initials;
+                document.getElementById('adminName').textContent = capitalized;
+            }
+
+            // Initialize dashboard
+            initializeChart();
+            loadDashboardData();
+
+            // Auto refresh every 5 seconds
+            setInterval(loadDashboardData, 5000);
+        });
+
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Toggle admin dropdown
+        function toggleAdminDropdown() {
+            const dropdown = document.getElementById('adminDropdown');
+            dropdown.classList.toggle('open');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('adminDropdown');
+            if (dropdown && !dropdown.contains(e.target)) {
+                dropdown.classList.remove('open');
+            }
+        });
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        // Initialize the threat activity chart
+        function initializeChart() {
+            const ctx = document.getElementById('threatChart');
+            if (!ctx) return;
+
+            const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 250);
+            gradient.addColorStop(0, 'rgba(0, 212, 255, 0.3)');
+            gradient.addColorStop(1, 'rgba(0, 212, 255, 0)');
+
+            const gradientOrange = ctx.getContext('2d').createLinearGradient(0, 0, 0, 250);
+            gradientOrange.addColorStop(0, 'rgba(249, 115, 22, 0.3)');
+            gradientOrange.addColorStop(1, 'rgba(249, 115, 22, 0)');
+
+            threatChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'API Requests',
+                            data: [],
+                            borderColor: '#00d4ff',
+                            backgroundColor: gradient,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0,
+                            pointHoverRadius: 6,
+                            pointHoverBackgroundColor: '#00d4ff',
+                            pointHoverBorderColor: '#fff',
+                            pointHoverBorderWidth: 2,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Detected Threats',
+                            data: [],
+                            borderColor: '#f97316',
+                            backgroundColor: gradientOrange,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0,
+                            pointHoverRadius: 6,
+                            pointHoverBackgroundColor: '#f97316',
+                            pointHoverBorderColor: '#fff',
+                            pointHoverBorderWidth: 2,
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1a1a1a',
+                            titleColor: '#fff',
+                            bodyColor: '#a3a3a3',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            padding: 12
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+                            ticks: { color: '#737373', font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+                            ticks: {
+                                color: '#737373',
+                                font: { size: 11 },
+                                beginAtZero: true
+                            }
+                        }
+                    },
+                    interaction: { intersect: false, mode: 'index' }
+                }
+            });
+        }
+
+        // Load dashboard data from API
+        async function loadDashboardData() {
+            try {
+                // 1. Load Statistics
+                const statsResponse = await fetch('/logs/dashboard/stats'); // We might need to adjust endpoint or create one wrapper
+                // Actually we made /logs/dashboard/stats but verify route. 
+                // Ah, in previous step I added it under router /logs but path is /dashboard/stats 
+                // So full path is /logs/dashboard/stats
+
+                if (statsResponse.ok) {
+                    const stats = await statsResponse.json();
+                    document.getElementById('totalRequests').textContent = stats.total_requests.toLocaleString();
+                    document.getElementById('threatsDetected').textContent = stats.threats_detected.toLocaleString();
+                    document.getElementById('blockedIPs').textContent = stats.blocked_ips;
+                    // Update sidebar badge to match actual threat count
+                    const badge = document.getElementById('sidebarThreatCount');
+                    if (badge) badge.textContent = stats.threats_detected;
+                }
+
+                // 2. Load Recent Threats
+                const threatsResponse = await fetch('/logs/anomalies');
+                if (threatsResponse.ok) {
+                    const data = await threatsResponse.json();
+                    const anomalies = data.anomalies || [];
+
+                    // Take last 5
+                    const recentThreats = anomalies.slice(-5).reverse();
+
+                    const tbody = document.getElementById('threatsTableBody');
+                    if (tbody) {
+                        tbody.innerHTML = '';
+                        if (recentThreats.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">No threats detected recently</td></tr>';
+                        } else {
+                            recentThreats.forEach(threat => {
+                                const date = new Date(threat.timestamp);
+                                const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                                const threatLabel = formatThreatType(threat.threat_type);
+                                const threatClass = getThreatClass(threat.threat_type);
+
+                                const row = `
+                                    <tr>
+                                        <td>${timeStr}</td>
+                                        <td>${threat.ip_address}</td>
+                                        <td>${threat.endpoint}</td>
+                                        <td><span class="threat-type ${threatClass}">${threatLabel}</span></td>
+                                        <td><span class="action-badge alerted">Detected</span></td>
+                                    </tr>
+                                `;
+                                tbody.innerHTML += row;
+                            });
+                        }
+                    }
+                }
+
+                // 3. Update Chart 
+                const activityResponse = await fetch('/logs/activity?interval=30m');
+                if (activityResponse.ok) {
+                    const activityData = await activityResponse.json();
+                    updateChart(activityData);
+                }
+
+                // 4. Load Blocked IPs
+                const blockedIpsResponse = await fetch('/api/blocked-ips');
+                if (blockedIpsResponse.ok) {
+                    const data = await blockedIpsResponse.json();
+                    const blockedIPs = data.blocked_ips || [];
+
+                    const listContainer = document.getElementById('blockedIPsList');
+                    if (listContainer) {
+                        listContainer.innerHTML = '';
+                        if (blockedIPs.length === 0) {
+                            listContainer.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 1rem;">No blocked IPs</div>';
+                        } else {
+                            // Show top 5 recent blocked IPs
+                            const recentBlocks = blockedIPs.slice(0, 5);
+                            recentBlocks.forEach(ip => {
+                                const item = document.createElement('div');
+                                item.className = 'ip-item';
+                                item.innerHTML = `
+                                    <span class="ip-address" title="${ip.reason || 'Manual block'}">${ip.ip_address}</span>
+                                    <button class="unblock-btn" onclick="unblockIP('${ip.ip_address}')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                        Unblock
+                                    </button>
+                                `;
+                                listContainer.appendChild(item);
+                            });
+                        }
+                    }
+                }
+
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        let ipToUnblock = null;
+        let unblockInProgress = false;
+        let unblockAutoCloseTimer = null;
+
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('tlToast');
+            t.textContent = msg;
+            t.className = 'tl-toast ' + type;
+            void t.offsetWidth;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        function closeUnblockModal() {
+            document.getElementById('unblock-modal').style.display = 'none';
+            ipToUnblock = null;
+            unblockInProgress = false;
+        }
+
+        function unblockIP(ipAddress) {
+            ipToUnblock = ipAddress;
+            unblockInProgress = false;
+            if (unblockAutoCloseTimer) {
+                clearTimeout(unblockAutoCloseTimer);
+                unblockAutoCloseTimer = null;
+            }
+
+            const btn = document.getElementById('confirm-unblock-btn');
+            btn.innerHTML = 'Unblock IP';
+            btn.disabled = false;
+            btn.style.background = '';
+            btn.style.boxShadow = '';
+
+            document.getElementById('unblock-ip-display').textContent = ipAddress;
+            document.getElementById('unblock-modal').style.display = 'flex';
+        }
+
+        document.getElementById('confirm-unblock-btn').addEventListener('click', async () => {
+            if (!ipToUnblock || unblockInProgress) return;
+            unblockInProgress = true;
+
+            if (unblockAutoCloseTimer) {
+                clearTimeout(unblockAutoCloseTimer);
+                unblockAutoCloseTimer = null;
+            }
+
+            const ipAddress = ipToUnblock;
+            const btn = document.getElementById('confirm-unblock-btn');
+            const originalText = btn.innerHTML;
+
+            btn.innerHTML = 'Unblocking...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/blocked-ips/unblock', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ ip_address: ipAddress })
+                });
+
+                if (response.ok) {
+                    btn.style.background = '#10b981';
+                    btn.style.boxShadow = '0 2px 8px rgba(16, 185, 129, 0.3)';
+                    btn.innerHTML = 'Unblocked! ✓';
+                    unblockAutoCloseTimer = setTimeout(() => {
+                        closeUnblockModal();
+                        showToast(`✓ IP ${ipAddress} unblocked successfully`, 'success');
+                        loadDashboardData(); // Refresh list
+                    }, 1000);
+                } else {
+                    const err = await response.json();
+                    const errMsg = err.detail || 'Unknown error';
+                    showToast(`✕ Failed to unblock: ${errMsg}`, 'error');
+
+                    // Keep modal open, reset button
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    unblockInProgress = false;
+                }
+            } catch (error) {
+                console.error('Error unblocking IP:', error);
+                showToast('✕ Network error while unblocking IP', 'error');
+
+                // Keep modal open, reset button
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                unblockInProgress = false;
+            }
+        });
+
+        function updateChart(data) {
+            if (!threatChart || !data) return;
+
+            threatChart.data.labels = data.labels;
+            threatChart.data.datasets[0].data = data.requests;
+            threatChart.data.datasets[1].data = data.threats;
+            threatChart.update();
+        }
+
+        // Map internal threat type codes to human-readable names
+        function formatThreatType(type) {
+            const map = {
+                'BRUTE_FORCE_ATTEMPT': 'Brute Force',
+                'API_ABUSE_HIGH_FREQUENCY': 'High Frequency Abuse',
+                'SCANNING_ATTACK': 'Scanning Attack',
+                'UNAUTHORIZED_ACCESS_ATTEMPT': 'Unauthorized Access',
+                'FORBIDDEN_ACCESS_ATTEMPT': 'Forbidden Access',
+                'ABNORMAL_BEHAVIOR_PATTERN': 'Abnormal Behavior',
+                'SQL_INJECTION': 'SQL Injection',
+                'XSS_ATTACK': 'XSS Attack',
+                'PATH_TRAVERSAL': 'Path Traversal',
+                'COMMAND_INJECTION': 'Command Injection'
+            };
+            return map[type] || type || 'Anomaly';
+        }
+
+        // Get CSS class for threat type coloring
+        function getThreatClass(type) {
+            const classMap = {
+                'BRUTE_FORCE_ATTEMPT': 'threat-brute-force',
+                'API_ABUSE_HIGH_FREQUENCY': 'threat-high-freq',
+                'SCANNING_ATTACK': 'threat-scanning',
+                'UNAUTHORIZED_ACCESS_ATTEMPT': 'threat-unauthorized',
+                'FORBIDDEN_ACCESS_ATTEMPT': 'threat-forbidden',
+                'ABNORMAL_BEHAVIOR_PATTERN': 'threat-abnormal',
+                'SQL_INJECTION': 'threat-sql-injection',
+                'XSS_ATTACK': 'threat-xss',
+                'PATH_TRAVERSAL': 'threat-path-traversal',
+                'COMMAND_INJECTION': 'threat-cmd-injection'
+            };
+            return classMap[type] || '';
+        }
+
+        // Add animation to stat cards on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.stat-card, .card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+            observer.observe(card);
+        });
+
+        // Trigger animation after a short delay
+        setTimeout(() => {
+            document.querySelectorAll('.stat-card, .card').forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        }, 100);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | API Threat Detection System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/theme_toggle.css">
+    <script src="/static/js/theme_toggle.js" defer></script>
+
+    <style>
+        /* ===== Profile Page Layout ===== */
+        .profile-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* ===== Profile Header Card ===== */
+        .profile-hero {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .profile-hero-banner {
+            height: 120px;
+            background: linear-gradient(135deg, #312e81 0%, #4f46e5 40%, #7c3aed 70%, #a855f7 100%);
+            position: relative;
+        }
+
+        .profile-hero-banner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .profile-hero-body {
+            display: flex;
+            align-items: flex-end;
+            gap: 24px;
+            padding: 0 32px 24px 32px;
+            margin-top: -50px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-avatar-wrapper {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .profile-avatar-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--black);
+            border: 4px solid var(--surface);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .avatar-status {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 18px;
+            height: 18px;
+            background: #22c55e;
+            border: 3px solid var(--surface);
+            border-radius: 50%;
+        }
+
+        .profile-hero-info {
+            flex: 1;
+            padding-bottom: 4px;
+        }
+
+        .profile-hero-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--white);
+            margin: 0 0 4px 0;
+        }
+
+        .profile-hero-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: var(--gray-400);
+            font-size: 13px;
+        }
+
+        .profile-hero-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .profile-hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 20px;
+            color: #818cf8;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== Form Card ===== */
+        .profile-form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .form-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 28px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-card-header-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .form-card-header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .form-card-header p {
+            margin: 2px 0 0 0;
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .form-card-body {
+            padding: 28px;
+        }
+
+        .profile-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 28px;
+        }
+
+        .profile-field {
+            position: relative;
+        }
+
+        .profile-field label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-400);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-field label .field-icon {
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        .profile-field input {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--white);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-sizing: border-box;
+        }
+
+        .profile-field input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+            background: rgba(99, 102, 241, 0.03);
+        }
+
+        .profile-field input[readonly] {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--gray-500);
+            cursor: not-allowed;
+            border-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .profile-field .field-hint {
+            margin-top: 4px;
+            font-size: 11px;
+            color: var(--gray-600);
+        }
+
+        .field-readonly-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 4px;
+            font-size: 9px;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+            margin-left: auto;
+        }
+
+        /* ===== Form Actions ===== */
+        .form-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 28px;
+            border-top: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .form-card-footer .footer-hint {
+            font-size: 12px;
+            color: var(--gray-600);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-save-profile {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #4338ca, #6366f1);
+            color: #fff;
+            border: 1px solid rgba(99, 102, 241, 0.5);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-save-profile:hover {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-save-profile:active {
+            transform: translateY(0);
+        }
+
+        .btn-save-profile:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ===== Security Card ===== */
+        .security-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .security-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: border-color 0.2s;
+        }
+
+        .security-item:hover {
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .security-item-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .security-item-icon.green {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+
+        .security-item-icon.blue {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .security-item-text strong {
+            display: block;
+            font-size: 13px;
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .security-item-text span {
+            font-size: 11px;
+            color: var(--gray-500);
+        }
+
+        /* ===== Toast ===== */
+        .profile-toast {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(-12px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .profile-toast.success {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            color: #22c55e;
+        }
+
+        .profile-toast.error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 700px) {
+            .profile-hero-body {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 0 20px 20px 20px;
+            }
+
+            .profile-hero-meta {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .profile-form-grid,
+            .security-info {
+                grid-template-columns: 1fr;
+            }
+
+            .form-card-footer {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+    <link rel="icon" type="image/png" href="/static/assets/favicon.png">
+</head>
+
+<body class="dashboard-page">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="/dashboard" class="sidebar-logo">
+                <span class="logo-symbol">⬡</span>
+                <span class="logo-text">ATDS</span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/dashboard" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/threat-logs" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span>Threat Logs</span>
+                    <span class="nav-badge" id="sidebarThreatCount">0</span>
+                </a>
+                <a href="/api-monitor" class="nav-item">
+                    <span class="nav-icon">🛡️</span>
+                    <span>API Monitor</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Security</div>
+                <a href="/blocked-ips" class="nav-item">
+                    <span class="nav-icon">🚫</span>
+                    <span>Blocked IPs</span>
+                </a>
+                <a href="/alerts" class="nav-item">
+                    <span class="nav-icon">🔔</span>
+                    <span>Alerts</span>
+                </a>
+                <a href="/analytics" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span>Analytics</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">System</div>
+                <a href="/settings" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+                <a href="/telegram-config" class="nav-item">
+                    <span class="nav-icon">✈️</span>
+                    <span>Telegram Config</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">SA</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Super Admin</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+                <h1 class="page-title">Edit Profile</h1>
+            </div>
+            <div class="header-right">
+                <div class="theme-toggle-wrapper">
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+                        <div class="track-icon moon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg></div>
+                        <div class="track-icon sun"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg></div>
+                        <div class="toggle-thumb">
+                            <svg class="thumb-icon thumb-sun" style="display: none;" xmlns="http://www.w3.org/2000/svg"
+                                width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg>
+                            <svg class="thumb-icon thumb-moon" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Admin Dropdown -->
+                <div class="admin-dropdown" id="adminDropdown">
+                    <button class="admin-btn" onclick="toggleAdminDropdown()">
+                        <span class="admin-avatar" id="adminAvatar">SA</span>
+                        <span class="admin-name" id="adminName">Admin</span>
+                        <span class="admin-arrow">▼</span>
+                    </button>
+                    <div class="admin-dropdown-menu" id="adminDropdownMenu">
+                        <a href="/edit-profile" class="dropdown-item">
+                            <span>👤</span> Edit Profile
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <button class="dropdown-item logout" onclick="logout()">
+                            <span>⏻</span> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Edit Profile Content -->
+        <div class="dashboard-content">
+            <div class="profile-container">
+
+                <!-- Profile Hero Card -->
+                <div class="profile-hero">
+                    <div class="profile-hero-banner"></div>
+                    <div class="profile-hero-body">
+                        <div class="profile-avatar-wrapper">
+                            <div class="profile-avatar-large" id="profileAvatar">SA</div>
+                            <div class="avatar-status"></div>
+                        </div>
+                        <div class="profile-hero-info">
+                            <h2 class="profile-hero-name" id="heroName">Loading...</h2>
+                            <div class="profile-hero-meta">
+                                <span>📧 <span id="heroEmail">—</span></span>
+                                <span>🔑 <span id="heroRole">—</span></span>
+                                <span class="profile-hero-badge" id="heroBadge">
+                                    🛡️ Admin
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Details Form -->
+                <div class="profile-form-card">
+                    <div class="form-card-header">
+                        <div class="form-card-header-icon">👤</div>
+                        <div>
+                            <h3>Account Details</h3>
+                            <p>Update your personal information</p>
+                        </div>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="profile-form-grid">
+                            <div class="profile-field">
+                                <label>
+                                    <span class="field-icon">#</span> User ID
+                                    <span class="field-readonly-badge">Read Only</span>
+                                </label>
+                                <input type="text" id="profileUserId" readonly>
+                            </div>
+                            <div class="profile-field">
+                                <label>
+                                    <span class="field-icon">@</span> Username
+                                </label>
+                                <input type="text" id="profileUsername" placeholder="Enter username">
+                            </div>
+                            <div class="profile-field">
+                                <label>
+                                    <span class="field-icon">👤</span> First Name
+                                </label>
+                                <input type="text" id="profileFirstName" placeholder="Enter first name">
+                            </div>
+                            <div class="profile-field">
+                                <label>
+                                    <span class="field-icon">👤</span> Last Name
+                                </label>
+                                <input type="text" id="profileLastName" placeholder="Enter last name">
+                            </div>
+                            <div class="profile-field">
+                                <label>
+                                    <span class="field-icon">📧</span> Email Address
+                                    <span class="field-readonly-badge">Read Only</span>
+                                </label>
+                                <input type="email" id="profileEmail" readonly>
+                            </div>
+                            <div class="profile-field">
+                                <label>
+                                    <span class="field-icon">🛡️</span> Role
+                                    <span class="field-readonly-badge">Read Only</span>
+                                </label>
+                                <input type="text" id="profileRole" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-card-footer">
+                        <div class="footer-hint">
+                            <span>💡</span> Only editable fields can be modified
+                        </div>
+                        <button class="btn-save-profile" id="saveProfileBtn" onclick="saveProfile()">
+                            💾 Save changes
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Security Info -->
+                <div class="profile-form-card">
+                    <div class="form-card-header">
+                        <div class="form-card-header-icon">🔒</div>
+                        <div>
+                            <h3>Security Overview</h3>
+                            <p>Account security status</p>
+                        </div>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="security-info">
+                            <div class="security-item">
+                                <div class="security-item-icon green">✓</div>
+                                <div class="security-item-text">
+                                    <strong>Account Active</strong>
+                                    <span>Your account is in good standing</span>
+                                </div>
+                            </div>
+                            <div class="security-item">
+                                <div class="security-item-icon blue">🔑</div>
+                                <div class="security-item-text">
+                                    <strong>JWT Authentication</strong>
+                                    <span>Token-based session active</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div class="profile-toast" id="profileToast"></div>
+
+    <script>
+        // Auth check + init
+        window.addEventListener('load', () => {
+            const token = localStorage.getItem('access_token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+
+            // Update sidebar + header user info
+            if (user.email) {
+                const displayName = user.full_name || user.username || user.email.split('@')[0];
+                const capitalized = displayName.charAt(0).toUpperCase() + displayName.slice(1);
+                const initials = displayName.substring(0, 2).toUpperCase();
+                document.getElementById('userAvatar').textContent = initials;
+                document.getElementById('userName').textContent = capitalized;
+                document.getElementById('adminAvatar').textContent = initials;
+                document.getElementById('adminName').textContent = capitalized;
+            }
+
+            loadProfile();
+        });
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function toggleAdminDropdown() {
+            document.getElementById('adminDropdown').classList.toggle('open');
+        }
+
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('adminDropdown');
+            if (dropdown && !dropdown.contains(e.target)) {
+                dropdown.classList.remove('open');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        async function loadProfile() {
+            try {
+                const token = localStorage.getItem('access_token');
+                const response = await fetch('/api/auth/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = '/login';
+                        return;
+                    }
+                    throw new Error('Failed to load profile');
+                }
+
+                const user = await response.json();
+
+                // Populate form fields
+                document.getElementById('profileUserId').value = user.id;
+                document.getElementById('profileUsername').value = user.username || '';
+                document.getElementById('profileEmail').value = user.email || '';
+                document.getElementById('profileRole').value = user.is_admin ? 'Administrator' : 'User';
+
+                // Split full_name
+                const fullName = user.full_name || '';
+                const parts = fullName.split(' ');
+                document.getElementById('profileFirstName').value = parts[0] || '';
+                document.getElementById('profileLastName').value = parts.slice(1).join(' ') || '';
+
+                // Update hero section
+                const displayName = user.full_name || user.username || user.email.split('@')[0];
+                const initials = (user.username || user.email).substring(0, 2).toUpperCase();
+                document.getElementById('profileAvatar').textContent = initials;
+                document.getElementById('heroName').textContent = displayName;
+                document.getElementById('heroEmail').textContent = user.email;
+                document.getElementById('heroRole').textContent = user.is_admin ? 'Administrator' : 'User';
+                document.getElementById('heroBadge').innerHTML = user.is_admin
+                    ? '🛡️ Admin' : '👤 User';
+
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                showToast('Failed to load profile data', 'error');
+            }
+        }
+
+        async function saveProfile() {
+            const btn = document.getElementById('saveProfileBtn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Saving...';
+
+            try {
+                const token = localStorage.getItem('access_token');
+                const firstName = document.getElementById('profileFirstName').value.trim();
+                const lastName = document.getElementById('profileLastName').value.trim();
+                const username = document.getElementById('profileUsername').value.trim();
+                const fullName = [firstName, lastName].filter(Boolean).join(' ');
+
+                const response = await fetch('/api/auth/me', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username || undefined,
+                        full_name: fullName
+                    })
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || 'Failed to save profile');
+                }
+
+                const updatedUser = await response.json();
+
+                // Update localStorage
+                const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+                storedUser.username = updatedUser.username;
+                storedUser.full_name = updatedUser.full_name;
+                localStorage.setItem('user', JSON.stringify(storedUser));
+
+                // Update hero name
+                const displayName = updatedUser.full_name || updatedUser.username || storedUser.email;
+                document.getElementById('heroName').textContent = displayName;
+
+                // Update header + sidebar
+                const capitalized = displayName.charAt(0).toUpperCase() + displayName.slice(1);
+                const initials = displayName.substring(0, 2).toUpperCase();
+                document.getElementById('userAvatar').textContent = initials;
+                document.getElementById('userName').textContent = capitalized;
+                document.getElementById('adminAvatar').textContent = initials;
+                document.getElementById('adminName').textContent = capitalized;
+                document.getElementById('profileAvatar').textContent = initials;
+
+                showToast('Profile updated successfully!', 'success');
+
+            } catch (error) {
+                console.error('Error saving profile:', error);
+                showToast(error.message || 'Failed to save profile', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '💾 Save changes';
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('profileToast');
+            toast.textContent = (type === 'success' ? '✓ ' : '✕ ') + message;
+            toast.className = 'profile-toast ' + type;
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Threat badge
+        async function updateThreatBadge() {
+            try {
+                const res = await fetch('/logs/dashboard/stats');
+                const data = await res.json();
+                const badge = document.getElementById('sidebarThreatCount');
+                if (badge) badge.textContent = data.threats_detected || 0;
+            } catch (e) { /* silent */ }
+        }
+        updateThreatBadge();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,171 @@
+/* ========================================
+   ATDS - Theme Toggle Switch
+   ======================================== */
+
+html {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Light Theme Variables */
+[data-theme="light"] {
+    --bg: #ffffff;
+    --surface: #f9fafb;
+    /* gray-50 */
+    --surface-2: #f3f4f6;
+    /* gray-100 */
+    --border: #e5e7eb;
+    /* gray-200 */
+
+    --white: #111827;
+    /* Inverted: Main text is now "black" (gray-900) */
+    --black: #ffffff;
+    /* Inverted: Background elements are "white" */
+
+    --gray-100: #1f2937;
+    /* Inverted grays for contrast */
+    --gray-200: #374151;
+    --gray-300: #4b5563;
+    --gray-400: #6b7280;
+    --gray-500: #9ca3af;
+    /* Lighter gray for secondary text */
+
+    /* Keep accent colors same or adjust slightly for visibility on light bg */
+    --accent: #0ea5e9;
+    /* sky-500 specific for light mode visibility */
+}
+
+/* Override specific overrides for Light Mode */
+[data-theme="light"] .dashboard-page {
+    background: var(--bg);
+}
+
+[data-theme="light"] .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+}
+
+[data-theme="light"] .nav-item:hover {
+    background: rgba(0, 0, 0, 0.05);
+    /* Darken on hover for light mode */
+    color: var(--white);
+}
+
+[data-theme="light"] .card,
+[data-theme="light"] .stat-card,
+[data-theme="light"] .health-card {
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .logs-table th {
+    background: var(--surface-2);
+    color: var(--gray-400);
+}
+
+[data-theme="light"] .filter-input,
+[data-theme="light"] .filter-select {
+    background: var(--surface);
+    color: var(--white);
+    border-color: var(--border);
+}
+
+/* Light mode: btn-danger adjustments */
+[data-theme="light"] .btn-danger {
+    background: var(--surface);
+    color: #0c4a6e;
+    border-color: rgba(14, 165, 233, 0.4);
+    box-shadow: 0 0 6px rgba(14, 165, 233, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="light"] .btn-danger:hover {
+    background: rgba(14, 165, 233, 0.1);
+    border-color: rgba(14, 165, 233, 0.6);
+    box-shadow: 0 0 12px rgba(14, 165, 233, 0.2), 0 1px 3px rgba(0, 0, 0, 0.08);
+    color: #0c4a6e;
+}
+
+[data-theme="light"] .btn-danger:focus,
+[data-theme="light"] .btn-danger:active {
+    border-color: rgba(14, 165, 233, 0.7);
+    box-shadow: 0 0 16px rgba(14, 165, 233, 0.25), 0 0 0 2px rgba(14, 165, 233, 0.12);
+}
+
+
+/* Theme Toggle Button Component */
+.theme-toggle-wrapper {
+    display: flex;
+    align-items: center;
+}
+
+.theme-toggle {
+    position: relative;
+    width: 64px;
+    height: 32px;
+    background-color: #09090b;
+    /* zinc-950 default dark */
+    border: 1px solid #27272a;
+    /* zinc-800 */
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    justify-content: space-between;
+}
+
+[data-theme="light"] .theme-toggle {
+    background-color: #ffffff;
+    border-color: #e5e7eb;
+    /* zinc-200 */
+}
+
+.toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: #27272a;
+    /* zinc-800 default dark thumb */
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+[data-theme="light"] .toggle-thumb {
+    background-color: #e5e5e5;
+    /* zinc-200 light thumb */
+    /* Transform handled by JS or CSS sibling state */
+    /* We use JS to set explicit transform for reliability across loads */
+}
+
+/* Background Icons inside the track */
+.track-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+}
+
+.track-icon.moon {
+    margin-left: auto;
+    /* Push to right */
+    color: #a1a1aa;
+}
+
+.track-icon.sun {
+    color: #52525b;
+}
+
+/* Thumb Icons */
+.thumb-icon {
+    width: 14px;
+    height: 14px;
+}

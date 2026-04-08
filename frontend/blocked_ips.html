@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blocked IPs | API Threat Detection System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/side_menu.css">
+    <link rel="stylesheet" href="/static/css/theme_toggle.css">
+    <script src="/static/js/theme_toggle.js" defer></script>
+
+    <style>
+        /* ===== Stats Grid ===== */
+        .blocked-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .blocked-stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .blocked-stat-card:hover {
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .stat-icon-wrap {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .stat-icon-wrap.red {
+            background: rgba(239, 68, 68, 0.12);
+        }
+
+        .stat-icon-wrap.amber {
+            background: rgba(251, 191, 36, 0.12);
+        }
+
+        .stat-icon-wrap.blue {
+            background: rgba(59, 130, 246, 0.12);
+        }
+
+        .stat-icon-wrap.green {
+            background: rgba(34, 197, 94, 0.12);
+        }
+
+        .stat-text h4 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .stat-text p {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        /* ===== Block Form Card ===== */
+        .block-form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .block-form-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .block-form-header-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .block-form-header h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .block-form-header p {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .block-form-body {
+            padding: 24px;
+        }
+
+        .block-form-row {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .block-form-field {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .block-form-field.ip-field {
+            flex: 0 0 260px;
+        }
+
+        .block-form-field label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-400);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .block-form-field input {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--white);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        .block-form-field input:focus {
+            outline: none;
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+        }
+
+        .block-form-field input.error {
+            border-color: #ef4444;
+        }
+
+        .field-error {
+            font-size: 11px;
+            color: #ef4444;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .btn-block-ip {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: #fff;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .btn-block-ip:hover {
+            background: linear-gradient(135deg, #b91c1c, #dc2626);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-block-ip:active {
+            transform: translateY(0);
+        }
+
+        /* ===== IP List Card ===== */
+        .ip-list-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .ip-list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .ip-list-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ip-list-header-left .header-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .ip-list-header-left h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .ip-list-header-left .ip-count-badge {
+            padding: 2px 10px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #818cf8;
+        }
+
+        .ip-search-wrapper {
+            position: relative;
+        }
+
+        .ip-search-wrapper input {
+            padding: 8px 14px 8px 34px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--white);
+            font-size: 13px;
+            font-family: inherit;
+            width: 220px;
+            transition: all 0.2s;
+        }
+
+        .ip-search-wrapper input:focus {
+            outline: none;
+            border-color: rgba(99, 102, 241, 0.5);
+            width: 280px;
+        }
+
+        .ip-search-wrapper .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: var(--gray-500);
+            pointer-events: none;
+        }
+
+        /* ===== IP List Items ===== */
+        .ip-list-body {
+            padding: 0;
+        }
+
+        .ip-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        .ip-item:last-child {
+            border-bottom: none;
+        }
+
+        .ip-item:hover {
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        [data-theme="dark"] .ip-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .ip-item-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            margin-right: 16px;
+        }
+
+        .ip-item-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ip-item-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .ip-address-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: #111827;
+            font-family: 'Courier New', monospace;
+        }
+
+        [data-theme="dark"] .ip-address-text {
+            color: var(--white);
+        }
+
+        .ip-source-badge {
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .ip-source-badge.manual {
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+        }
+
+        .ip-source-badge.auto {
+            background: rgba(251, 191, 36, 0.12);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.25);
+        }
+
+        .ip-source-badge.threat {
+            background: rgba(239, 68, 68, 0.12);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .ip-item-reason {
+            font-size: 13px;
+            color: var(--gray-500);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ip-item-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            margin-left: 16px;
+            flex-shrink: 0;
+        }
+
+        .ip-item-time {
+            font-size: 11px;
+            color: var(--gray-600);
+        }
+
+        .btn-unblock {
+            padding: 7px 16px;
+            background: transparent;
+            border: 1.5px solid #fca5a5;
+            border-radius: 8px;
+            color: #ef4444;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-unblock:hover {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #dc2626;
+        }
+
+        [data-theme="dark"] .btn-unblock {
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        [data-theme="dark"] .btn-unblock:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        /* Empty state */
+        .ip-empty-state {
+            padding: 60px 24px;
+            text-align: center;
+        }
+
+        .ip-empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .ip-empty-state h4 {
+            margin: 0 0 6px;
+            font-size: 16px;
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .ip-empty-state p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--gray-600);
+        }
+
+        /* ===== Toast ===== */
+        .bip-toast {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(-12px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bip-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .bip-toast.success {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            color: #22c55e;
+        }
+
+        .bip-toast.error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+        }
+
+        .bip-toast.info {
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            color: #60a5fa;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .blocked-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .block-form-row {
+                flex-direction: column;
+            }
+
+            .block-form-field.ip-field {
+                flex: 1;
+            }
+
+            .ip-item-meta {
+                display: none;
+            }
+
+            .ip-search-wrapper input {
+                width: 160px;
+            }
+
+            .ip-search-wrapper input:focus {
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .blocked-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+    <link rel="icon" type="image/png" href="/static/assets/favicon.png">
+</head>
+
+<body class="dashboard-page">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="/dashboard" class="sidebar-logo">
+                <span class="logo-symbol">⬡</span>
+                <span class="logo-text">ATDS</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/dashboard" class="nav-item"><span class="nav-icon">📊</span><span>Dashboard</span></a>
+                <a href="/threat-logs" class="nav-item"><span class="nav-icon">📋</span><span>Threat Logs</span><span
+                        class="nav-badge" id="sidebarThreatCount">0</span></a>
+                <a href="/api-monitor" class="nav-item"><span class="nav-icon">🛡️</span><span>API Monitor</span></a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">Security</div>
+                <a href="/blocked-ips" class="nav-item active"><span class="nav-icon">🚫</span><span>Blocked
+                        IPs</span></a>
+                <a href="/alerts" class="nav-item"><span class="nav-icon">🔔</span><span>Alerts</span></a>
+                <a href="/analytics" class="nav-item"><span class="nav-icon">📈</span><span>Analytics</span></a>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">System</div>
+                <a href="/settings" class="nav-item"><span class="nav-icon">⚙️</span><span>Settings</span></a>
+                <a href="/telegram-config" class="nav-item"><span class="nav-icon">✈️</span><span>Telegram
+                        Config</span></a>
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">SA</div>
+                <div class="user-info">
+                    <div class="user-name" id="userName">Super Admin</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+                <h1 class="page-title">Blocked IP Addresses</h1>
+            </div>
+            <div class="header-right">
+                <div class="theme-toggle-wrapper">
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+                        <div class="track-icon moon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg></div>
+                        <div class="track-icon sun"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg></div>
+                        <div class="toggle-thumb">
+                            <svg class="thumb-icon thumb-sun" style="display: none;" xmlns="http://www.w3.org/2000/svg"
+                                width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2" />
+                                <path d="M12 20v2" />
+                                <path d="m4.93 4.93 1.41 1.41" />
+                                <path d="m17.66 17.66 1.41 1.41" />
+                                <path d="M2 12h2" />
+                                <path d="M20 12h2" />
+                                <path d="m6.34 17.66-1.41 1.41" />
+                                <path d="m19.07 4.93-1.41 1.41" />
+                            </svg>
+                            <svg class="thumb-icon thumb-moon" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg>
+                        </div>
+                    </button>
+                </div>
+                <!-- Admin Dropdown -->
+                <div class="admin-dropdown" id="adminDropdown">
+                    <button class="admin-btn" onclick="toggleAdminDropdown()">
+                        <span class="admin-avatar" id="adminAvatar">SA</span>
+                        <span class="admin-name" id="adminName">Admin</span>
+                        <span class="admin-arrow">▼</span>
+                    </button>
+                    <div class="admin-dropdown-menu" id="adminDropdownMenu">
+                        <a href="/edit-profile" class="dropdown-item"><span>👤</span> Edit Profile</a>
+                        <div class="dropdown-divider"></div>
+                        <button class="dropdown-item logout" onclick="logout()"><span>⏻</span> Logout</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Stats Grid -->
+            <div class="blocked-stats">
+                <div class="blocked-stat-card">
+                    <div class="stat-icon-wrap red">🚫</div>
+                    <div class="stat-text">
+                        <h4 id="statTotal">0</h4>
+                        <p>Total Blocked</p>
+                    </div>
+                </div>
+                <div class="blocked-stat-card">
+                    <div class="stat-icon-wrap amber">⚡</div>
+                    <div class="stat-text">
+                        <h4 id="statLastBlocked">—</h4>
+                        <p>Last Blocked</p>
+                    </div>
+                </div>
+                <div class="blocked-stat-card">
+                    <div class="stat-icon-wrap blue">📅</div>
+                    <div class="stat-text">
+                        <h4 id="statToday">0</h4>
+                        <p>Active Today</p>
+                    </div>
+                </div>
+                <div class="blocked-stat-card">
+                    <div class="stat-icon-wrap green">🛡️</div>
+                    <div class="stat-text">
+                        <h4 id="statThreat">0</h4>
+                        <p>From Threats</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block Form -->
+            <div class="block-form-card">
+                <div class="block-form-header">
+                    <div class="block-form-header-icon">🔒</div>
+                    <div>
+                        <h3>Block a New IP Address</h3>
+                        <p>Enter an IPv4 address to add to the blocklist</p>
+                    </div>
+                </div>
+                <div class="block-form-body">
+                    <form id="block-ip-form" onsubmit="event.preventDefault(); blockNewIP();">
+                        <div class="block-form-row">
+                            <div class="block-form-field ip-field">
+                                <label>🌐 IP Address</label>
+                                <input type="text" id="ip_address" required placeholder="e.g. 192.168.1.100"
+                                    autocomplete="off">
+                                <div class="field-error" id="ipError">Please enter a valid IPv4 address</div>
+                            </div>
+                            <div class="block-form-field">
+                                <label>📝 Reason for Blocking</label>
+                                <input type="text" id="reason" placeholder="e.g. Suspicious scanning activity"
+                                    autocomplete="off">
+                            </div>
+                            <button type="submit" class="btn-block-ip">
+                                🚫 Block IP
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Blocked IPs List -->
+            <div class="ip-list-card">
+                <div class="ip-list-header">
+                    <div class="ip-list-header-left">
+                        <div class="header-icon">📋</div>
+                        <h3>Currently Blocked</h3>
+                        <span class="ip-count-badge" id="ipCountBadge">0</span>
+                    </div>
+                    <div class="ip-search-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="ipSearchInput" placeholder="Search IPs..." oninput="filterIPs()">
+                    </div>
+                </div>
+                <div class="ip-list-body" id="blocked-ips-container">
+                    <div class="ip-empty-state">
+                        <div class="ip-empty-icon">⏳</div>
+                        <h4>Loading blocked IPs...</h4>
+                        <p>Please wait</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Unblock Modal -->
+    <style>
+        .bip-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .bip-modal-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            max-width: 420px;
+            width: 90%;
+            padding: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .bip-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bip-modal-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #111827;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bip-modal-title-icon {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .bip-modal-close {
+            background: transparent;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 22px;
+            line-height: 1;
+            padding: 4px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .bip-modal-close:hover {
+            color: #374151;
+            background: #f3f4f6;
+        }
+
+        .bip-modal-body {
+            color: #4b5563;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .bip-modal-ip {
+            display: inline-block;
+            color: #111827;
+            font-family: 'SF Mono', Consolas, monospace;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 3px 10px;
+            background: #f3f4f6;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .bip-modal-body p {
+            margin-top: 12px;
+            margin-bottom: 0;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .bip-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .bip-modal-cancel {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            background: transparent;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            color: #374151;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .bip-modal-cancel:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .bip-modal-confirm {
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #ef4444;
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .bip-modal-confirm:hover {
+            background: #dc2626;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* Dark mode */
+        [data-theme="dark"] .bip-modal-card {
+            background: var(--surface, #1a1a2e);
+            border-color: var(--border, rgba(255, 255, 255, 0.1));
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        [data-theme="dark"] .bip-modal-title {
+            color: #f9fafb;
+        }
+
+        [data-theme="dark"] .bip-modal-close {
+            color: #6b7280;
+        }
+
+        [data-theme="dark"] .bip-modal-close:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        [data-theme="dark"] .bip-modal-body {
+            color: #d1d5db;
+        }
+
+        [data-theme="dark"] .bip-modal-ip {
+            color: #f9fafb;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        [data-theme="dark"] .bip-modal-body p {
+            color: #9ca3af;
+        }
+
+        [data-theme="dark"] .bip-modal-cancel {
+            border-color: var(--border);
+            color: #d1d5db;
+        }
+
+        [data-theme="dark"] .bip-modal-cancel:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        [data-theme="dark"] .bip-modal-overlay {
+            background: rgba(0, 0, 0, 0.6);
+        }
+    </style>
+    <div id="unblock-modal" class="bip-modal-overlay">
+        <div class="bip-modal-card">
+            <div class="bip-modal-header">
+                <h3 class="bip-modal-title">
+                    <span class="bip-modal-title-icon">⚠️</span>
+                    Confirm Unblock
+                </h3>
+                <button onclick="closeUnblockModal()" class="bip-modal-close">&times;</button>
+            </div>
+            <div class="bip-modal-body">
+                Are you sure you want to unblock
+                <span class="bip-modal-ip" id="unblock-ip-display"></span> ?
+                <p>This IP will be able to access the system again.</p>
+            </div>
+            <div class="bip-modal-actions">
+                <button onclick="closeUnblockModal()" class="bip-modal-cancel">Cancel</button>
+                <button id="confirm-unblock-btn" class="bip-modal-confirm">Unblock IP</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="bip-toast" id="bipToast"></div>
+
+    <script>
+        let allBlockedIPs = [];
+
+        // Init
+        window.addEventListener('load', () => {
+            const token = localStorage.getItem('access_token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!token) { window.location.href = '/login'; return; }
+
+            if (user.email) {
+                const displayName = user.full_name || user.username || user.email.split('@')[0];
+                const capitalized = displayName.charAt(0).toUpperCase() + displayName.slice(1);
+                const initials = displayName.substring(0, 2).toUpperCase();
+                const uaEl = document.getElementById('userAvatar');
+                const unEl = document.getElementById('userName');
+                if (uaEl) uaEl.textContent = initials;
+                if (unEl) unEl.textContent = capitalized;
+                document.getElementById('adminAvatar').textContent = initials;
+                document.getElementById('adminName').textContent = capitalized;
+            }
+
+            fetchBlockedIPs();
+        });
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+        function toggleAdminDropdown() { document.getElementById('adminDropdown').classList.toggle('open'); }
+        document.addEventListener('click', (e) => {
+            const dd = document.getElementById('adminDropdown');
+            if (dd && !dd.contains(e.target)) dd.classList.remove('open');
+        });
+        function logout() { localStorage.removeItem('access_token'); localStorage.removeItem('user'); window.location.href = '/login'; }
+
+        async function fetchBlockedIPs() {
+            const container = document.getElementById('blocked-ips-container');
+            try {
+                const res = await fetch('/api/blocked-ips');
+                if (!res.ok) throw new Error('Failed to fetch');
+                const data = await res.json();
+                allBlockedIPs = data.blocked_ips || [];
+                updateStats();
+                renderIPs(allBlockedIPs);
+            } catch (err) {
+                container.innerHTML = `<div class="ip-empty-state"><div class="ip-empty-icon">❌</div><h4>Error loading blocked IPs</h4><p>Please try again later</p></div>`;
+            }
+        }
+
+        function updateStats() {
+            const total = allBlockedIPs.length;
+            let threat = 0;
+            let todayCount = 0;
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            let latestTime = null;
+
+            allBlockedIPs.forEach(ip => {
+                const r = (ip.reason || '').toLowerCase();
+                if (r.includes('threat') || r.includes('brute') || r.includes('attack') || r.includes('anomal') || r.includes('scanning') || r.includes('injection') || r.includes('xss')) threat++;
+
+                // Check if blocked today
+                if (ip.blocked_at) {
+                    const ts = ip.blocked_at.endsWith('Z') ? ip.blocked_at : ip.blocked_at + 'Z';
+                    const d = new Date(ts);
+                    if (!isNaN(d.getTime())) {
+                        if (d >= todayStart) todayCount++;
+                        if (!latestTime || d > latestTime) latestTime = d;
+                    }
+                }
+            });
+
+            // Last blocked time display
+            let lastBlockedText = '—';
+            if (latestTime) {
+                const diff = now - latestTime;
+                if (diff < 60000) lastBlockedText = 'Just now';
+                else if (diff < 3600000) lastBlockedText = Math.floor(diff / 60000) + 'm ago';
+                else if (diff < 86400000) lastBlockedText = Math.floor(diff / 3600000) + 'h ago';
+                else if (diff < 604800000) lastBlockedText = Math.floor(diff / 86400000) + 'd ago';
+                else lastBlockedText = latestTime.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            }
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statLastBlocked').textContent = lastBlockedText;
+            document.getElementById('statToday').textContent = todayCount;
+            document.getElementById('statThreat').textContent = threat;
+            document.getElementById('ipCountBadge').textContent = total;
+        }
+
+        function getSourceBadge(reason) {
+            const r = (reason || '').toLowerCase();
+            if (r.includes('auto') || r.includes('system') || r.includes('detected'))
+                return '<span class="ip-source-badge auto">Auto</span>';
+            if (r.includes('threat') || r.includes('brute') || r.includes('attack') || r.includes('anomal') || r.includes('scanning') || r.includes('injection') || r.includes('xss'))
+                return '<span class="ip-source-badge threat">Threat</span>';
+            return '<span class="ip-source-badge manual">Manual</span>';
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return '';
+            // The backend returns naive UTC time strings. Force them to UTC by appending 'Z'.
+            const tzTimestamp = timestamp.endsWith('Z') ? timestamp : timestamp + 'Z';
+            const d = new Date(tzTimestamp);
+            if (isNaN(d.getTime())) return '';
+            const now = new Date();
+            const diff = now - d;
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function renderIPs(ips) {
+            const container = document.getElementById('blocked-ips-container');
+            if (ips.length === 0) {
+                container.innerHTML = `<div class="ip-empty-state"><div class="ip-empty-icon">✅</div><h4>No blocked IPs found</h4><p>All clear — no IP addresses are currently blocked</p></div>`;
+                return;
+            }
+            container.innerHTML = ips.map(ip => `
+                <div class="ip-item">
+                    <div class="ip-item-icon">🚫</div>
+                    <div class="ip-item-details">
+                        <div class="ip-item-top">
+                            <span class="ip-address-text">${ip.ip_address}</span>
+                            ${getSourceBadge(ip.reason)}
+                        </div>
+                        <div class="ip-item-reason">${ip.reason || 'No reason provided'}</div>
+                    </div>
+                    <div class="ip-item-meta">
+                        ${ip.blocked_at ? `<span class="ip-item-time">${formatTime(ip.blocked_at)}</span>` : ''}
+                        <button class="btn-unblock" onclick="unblockIP('${ip.ip_address}')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                            Unblock
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterIPs() {
+            const q = document.getElementById('ipSearchInput').value.toLowerCase();
+            const filtered = allBlockedIPs.filter(ip =>
+                ip.ip_address.includes(q) || (ip.reason || '').toLowerCase().includes(q)
+            );
+            renderIPs(filtered);
+        }
+
+        // Block new IP
+        async function blockNewIP() {
+            const ipInput = document.getElementById('ip_address');
+            const reasonInput = document.getElementById('reason');
+            const errorEl = document.getElementById('ipError');
+            const ipAddress = ipInput.value.trim();
+            const reason = reasonInput.value.trim() || 'Manual block via UI';
+
+            // Validate
+            const ipRegex = /^(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)$/;
+            if (!ipRegex.test(ipAddress)) {
+                ipInput.classList.add('error');
+                errorEl.style.display = 'block';
+                setTimeout(() => { ipInput.classList.remove('error'); errorEl.style.display = 'none'; }, 3000);
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/blocked-ips/block', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip_address: ipAddress, reason })
+                });
+                if (res.ok) {
+                    ipInput.value = '';
+                    reasonInput.value = '';
+                    showToast(`✓ IP ${ipAddress} blocked successfully`, 'success');
+                    fetchBlockedIPs();
+                } else {
+                    const err = await res.json();
+                    showToast(`✕ ${err.detail || 'Failed to block IP'}`, 'error');
+                }
+            } catch (err) {
+                showToast('✕ Network error while blocking IP', 'error');
+            }
+        }
+
+        // Unblock
+        let ipToUnblock = null;
+        function unblockIP(ip) {
+            ipToUnblock = ip;
+            document.getElementById('unblock-ip-display').textContent = ip;
+            document.getElementById('unblock-modal').style.display = 'flex';
+        }
+        function closeUnblockModal() {
+            document.getElementById('unblock-modal').style.display = 'none';
+            ipToUnblock = null;
+        }
+        document.getElementById('confirm-unblock-btn').addEventListener('click', async () => {
+            if (!ipToUnblock) return;
+            const ip = ipToUnblock;
+            closeUnblockModal();
+            try {
+                const res = await fetch('/api/blocked-ips/unblock', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip_address: ip })
+                });
+                if (res.ok) {
+                    showToast(`✓ IP ${ip} unblocked successfully`, 'success');
+                    fetchBlockedIPs();
+                } else {
+                    const err = await res.json();
+                    showToast(`✕ ${err.detail || 'Failed to unblock'}`, 'error');
+                }
+            } catch (err) {
+                showToast('✕ Network error while unblocking', 'error');
+            }
+        });
+
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('bipToast');
+            t.textContent = msg;
+            t.className = 'bip-toast ' + type;
+            void t.offsetWidth;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // Threat badge
+        async function updateThreatBadge() {
+            try {
+                const res = await fetch('/logs/dashboard/stats');
+                const data = await res.json();
+                const badge = document.getElementById('sidebarThreatCount');
+                if (badge) badge.textContent = data.threats_detected || 0;
+            } catch (e) { }
+        }
+        updateThreatBadge();
+        setInterval(updateThreatBadge, 5000);
+    </script>
+</body>
+
+</html>

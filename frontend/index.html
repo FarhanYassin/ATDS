@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Threat Detection | Build the Secure Way</title>
+    <meta name="description"
+        content="Real-time API threat detection powered by Machine Learning. Protect your APIs with intelligence.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="icon" type="image/png" href="/static/assets/favicon.png">
+</head>
+
+<body>
+    <!-- Cursor Glow -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="#" class="nav-logo">
+                <span class="logo-symbol">⬡</span>
+                <span>ATDS</span>
+            </a>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#technology">Technology</a>
+                <a href="#threats">Threats</a>
+                <a href="/login" class="nav-btn">Sign In →</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-eyebrow">
+                <span class="pulse-dot"></span>
+                Real-time API Protection
+            </div>
+            <h1 class="hero-title">
+                <span class="title-line">Detect threats.</span>
+                <span class="title-line gradient">Before impact.</span>
+            </h1>
+            <p class="hero-desc">
+                AI-powered threat detection that learns your API patterns
+                and alerts you instantly when something's wrong.
+            </p>
+            <div class="hero-actions">
+                <a href="/login" class="btn-primary">
+                    <span>Get Started</span>
+                    <span class="btn-arrow">→</span>
+                </a>
+                <a href="#features" class="btn-ghost">Learn more</a>
+            </div>
+        </div>
+
+        <!-- Floating 3D Card -->
+        <div class="hero-card">
+            <div class="card-glow"></div>
+            <div class="card-content">
+                <div class="card-header">
+                    <span class="status-dot"></span>
+                    <span>Live Monitoring</span>
+                </div>
+                <div class="card-stats">
+                    <div class="stat-item">
+                        <span class="stat-value">2,847</span>
+                        <span class="stat-label">Requests/min</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value threat">3</span>
+                        <span class="stat-label">Threats blocked</span>
+                    </div>
+                </div>
+                <div class="card-alert">
+                    <span class="alert-icon">⚠</span>
+                    <div class="alert-text">
+                        <span>Brute force detected</span>
+                        <span class="alert-ip">192.168.1.105</span>
+                    </div>
+                    <span class="alert-time">2s ago</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="scroll-indicator">
+            <span>Scroll to explore</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- Marquee Section -->
+    <section class="marquee-section">
+        <div class="marquee">
+            <div class="marquee-content">
+                <span>Machine Learning</span>
+                <span class="dot">◆</span>
+                <span>Real-time Detection</span>
+                <span class="dot">◆</span>
+                <span>Instant Alerts</span>
+                <span class="dot">◆</span>
+                <span>FastAPI</span>
+                <span class="dot">◆</span>
+                <span>Isolation Forest</span>
+                <span class="dot">◆</span>
+                <span>Telegram Integration</span>
+                <span class="dot">◆</span>
+            </div>
+            <div class="marquee-content" aria-hidden="true">
+                <span>Machine Learning</span>
+                <span class="dot">◆</span>
+                <span>Real-time Detection</span>
+                <span class="dot">◆</span>
+                <span>Instant Alerts</span>
+                <span class="dot">◆</span>
+                <span>FastAPI</span>
+                <span class="dot">◆</span>
+                <span>Isolation Forest</span>
+                <span class="dot">◆</span>
+                <span>Telegram Integration</span>
+                <span class="dot">◆</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="section-inner">
+            <div class="section-label">Capabilities</div>
+            <h2 class="section-title">Everything you need to<br><span class="gradient">secure your APIs</span></h2>
+
+            <div class="features-grid">
+                <div class="feature-item large">
+                    <div class="feature-visual">
+                        <div class="visual-ring"></div>
+                        <div class="visual-center">🧠</div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Isolation Forest ML</h3>
+                        <p>Unsupervised machine learning that adapts to your API's unique behavior patterns without
+                            requiring labeled data.</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <h3>10+ Feature Metrics</h3>
+                    <p>Request frequency, error rates, response times, method diversity, and more.</p>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Sub-10ms Detection</h3>
+                    <p>Real-time analysis with minimal latency impact on your API performance.</p>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon">✈️</div>
+                    <h3>Telegram Alerts</h3>
+                    <p>Instant notifications with threat details, IP address, and confidence score.</p>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Continuous Learning</h3>
+                    <p>Model retraining capabilities to adapt to evolving API usage patterns.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section class="technology" id="technology">
+        <div class="section-inner">
+            <div class="tech-grid">
+                <div class="tech-content">
+                    <div class="section-label">How it works</div>
+                    <h2 class="section-title">Three steps to<br><span class="gradient">complete protection</span></h2>
+
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-num">01</div>
+                            <div class="step-content">
+                                <h4>Capture</h4>
+                                <p>Middleware automatically logs every API request with full metadata.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">02</div>
+                            <div class="step-content">
+                                <h4>Analyze</h4>
+                                <p>Isolation Forest extracts features and scores each request pattern.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">03</div>
+                            <div class="step-content">
+                                <h4>Alert</h4>
+                                <p>Anomalies trigger instant notifications with detailed threat info.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tech-visual">
+                    <div class="code-window">
+                        <div class="code-header">
+                            <div class="code-dots">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <span class="code-title">detection_response.json</span>
+                        </div>
+                        <pre class="code-body"><code>{
+  <span class="key">"is_anomaly"</span>: <span class="bool">true</span>,
+  <span class="key">"score"</span>: <span class="num">-0.72</span>,
+  <span class="key">"threat"</span>: <span class="str">"BRUTE_FORCE"</span>,
+  <span class="key">"confidence"</span>: <span class="num">0.94</span>,
+  <span class="key">"ip"</span>: <span class="str">"10.0.0.99"</span>,
+  <span class="key">"alert_sent"</span>: <span class="bool">true</span>
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Threats Section -->
+    <section class="threats" id="threats">
+        <div class="section-inner">
+            <div class="section-label">Detection</div>
+            <h2 class="section-title center">Threat types we<br><span class="gradient">identify & block</span></h2>
+
+            <div class="threats-grid">
+                <div class="threat-item"><span class="threat-icon">⚡</span><span>API Abuse</span></div>
+                <div class="threat-item"><span class="threat-icon">🔓</span><span>Brute Force</span></div>
+                <div class="threat-item"><span class="threat-icon">🔍</span><span>Scanning Attack</span></div>
+                <div class="threat-item"><span class="threat-icon">🚫</span><span>Unauthorized Access</span></div>
+                <div class="threat-item"><span class="threat-icon">⛔</span><span>Privilege Escalation</span></div>
+                <div class="threat-item"><span class="threat-icon">👁</span><span>Anomalous Behavior</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="cta-inner">
+            <h2 class="cta-title">Ready to protect your APIs?</h2>
+            <p class="cta-desc">Deploy our ML-powered detection system in minutes and secure your infrastructure.</p>
+            <div class="cta-actions">
+                <a href="/login" class="btn-primary large">Launch Dashboard →</a>
+                <a href="#" class="btn-ghost">View on GitHub</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="logo-symbol">⬡</span>
+                <span>API Threat Detection System</span>
+            </div>
+            <div class="footer-links">
+                <a href="#features">Features</a>
+                <a href="#technology">Technology</a>
+                <a href="#">Documentation</a>
+                <a href="#">GitHub</a>
+            </div>
+            <div class="footer-copy">
+                © 2026 ATDS. Final Year Project.
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/js/script.js"></script>
+</body>
+
+</html>

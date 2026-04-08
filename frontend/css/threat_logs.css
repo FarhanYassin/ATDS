@@ -1,0 +1,702 @@
+/* Threat Logs Specific Styles */
+
+.logs-table-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+.logs-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.logs-table th,
+.logs-table td {
+    text-align: left;
+    padding: 16px 20px;
+}
+
+.logs-table th {
+    background: var(--surface-2);
+    color: var(--gray-400);
+    font-weight: 500;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.logs-table td {
+    color: var(--gray-300);
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.logs-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Anomaly Row Highlighting */
+.anomaly-row td {
+    background: rgba(239, 68, 68, 0.05);
+}
+
+/* Badges */
+.method-badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: monospace;
+}
+
+.method-GET {
+    background: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+}
+
+.method-POST {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+}
+
+.method-PUT {
+    background: rgba(249, 115, 22, 0.15);
+    color: #f97316;
+}
+
+.method-DELETE {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.s-2xx {
+    color: #22c55e;
+}
+
+.s-4xx {
+    color: #f97316;
+}
+
+.s-5xx {
+    color: #ef4444;
+}
+
+.prediction-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.prediction-badge.normal {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+}
+
+.prediction-badge.anomaly {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.threat-type-badge {
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.threat-type-badge.normal {
+    color: var(--gray-500);
+}
+
+/* Threat Types Colors - reused from dashboard */
+.threat-brute-force {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.threat-high-freq {
+    background: rgba(249, 115, 22, 0.15);
+    color: #f97316;
+}
+
+.threat-scanning {
+    background: rgba(168, 85, 247, 0.15);
+    color: #a855f7;
+}
+
+.threat-unauthorized {
+    background: rgba(251, 191, 36, 0.15);
+    color: #fbbf24;
+}
+
+.threat-forbidden {
+    background: rgba(244, 63, 94, 0.15);
+    color: #f43f5e;
+}
+
+.threat-abnormal {
+    background: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+}
+
+.threat-sql-injection {
+    background: rgba(220, 38, 38, 0.2);
+    color: #fca5a5;
+}
+
+.threat-xss {
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
+
+.threat-path-traversal {
+    background: rgba(192, 132, 252, 0.15);
+    color: #c084fc;
+}
+
+.threat-cmd-injection {
+    background: rgba(45, 212, 191, 0.15);
+    color: #2dd4bf;
+}
+
+/* Filter Section */
+.filters-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-label {
+    font-size: 12px;
+    color: var(--gray-400);
+    font-weight: 500;
+}
+
+.filter-input,
+.filter-select {
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--white);
+    font-size: 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+    border-color: var(--accent);
+}
+
+.filter-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-primary,
+.btn-secondary {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: var(--black);
+}
+
+.btn-primary:hover {
+    filter: brightness(1.1);
+}
+
+.btn-secondary {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Loading State */
+.loading-state {
+    padding: 40px;
+    text-align: center;
+    color: var(--gray-400);
+    font-size: 14px;
+}
+
+.spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    border-top-color: var(--accent);
+    animation: spin 1s linear infinite;
+    margin: 0 auto 12px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Custom Scrollbar for Table Container */
+.logs-table-container {
+    max-height: 600px;
+    /* Or appropriate height */
+    overflow-y: auto;
+
+    /* Firefox */
+    scrollbar-width: thin;
+    scrollbar-color: var(--gray-600) var(--surface);
+}
+
+/* Webkit Scrollbar Styling (Chrome, Safari, Edge) */
+.logs-table-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.logs-table-container::-webkit-scrollbar-track {
+    background: var(--surface);
+    border-radius: 4px;
+}
+
+.logs-table-container::-webkit-scrollbar-thumb {
+    background-color: var(--gray-600);
+    border-radius: 4px;
+    border: 2px solid var(--surface);
+    /* Padding around thumb */
+}
+
+.logs-table-container::-webkit-scrollbar-thumb:hover {
+    background-color: var(--gray-500);
+}
+
+/* ===================================================
+   PRINT STYLES - Professional Formal Report Layout
+   =================================================== */
+
+/* Print header/footer hidden on screen */
+.print-header,
+.print-footer {
+    display: none;
+}
+
+@media print {
+
+    /* ---- Reset / Hide UI Elements ---- */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    body {
+        background: #fff !important;
+        color: #1a1a1a !important;
+        font-family: 'Inter', 'Segoe UI', Arial, sans-serif !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 11px !important;
+    }
+
+    .sidebar,
+    .top-header,
+    .filters-section,
+    .pagination-container,
+    .tabs-container,
+    .btn-danger,
+    #blockIpModal,
+    .mobile-menu-toggle,
+    #loadingState,
+    #noDataState {
+        display: none !important;
+    }
+
+    .main-content {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    .dashboard-content {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .logs-table-container {
+        background: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+    }
+
+    /* ---- Print Header ---- */
+    .print-header,
+    .print-footer {
+        display: block !important;
+    }
+
+    .print-letterhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 0 12px 0;
+    }
+
+    .print-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .print-logo-icon {
+        font-size: 28px;
+        color: #4f46e5;
+        line-height: 1;
+    }
+
+    .print-logo-text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .print-company {
+        font-size: 20px;
+        font-weight: 800;
+        color: #1e1b4b;
+        letter-spacing: 1px;
+    }
+
+    .print-company-full {
+        font-size: 10px;
+        color: #6b7280;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    .print-doc-info {
+        text-align: right;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .print-doc-label {
+        font-size: 9px;
+        font-weight: 700;
+        color: #4f46e5;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .print-doc-id {
+        font-size: 11px;
+        color: #374151;
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+    }
+
+    .print-divider {
+        height: 2px;
+        background: linear-gradient(to right, #4f46e5, #a855f7, #4f46e5);
+        margin: 8px 0;
+    }
+
+    .print-title {
+        font-size: 20px !important;
+        font-weight: 700 !important;
+        color: #1e1b4b !important;
+        margin: 12px 0 4px 0 !important;
+        text-align: center !important;
+    }
+
+    .print-subtitle {
+        font-size: 11px !important;
+        color: #6b7280 !important;
+        text-align: center !important;
+        margin: 0 0 14px 0 !important;
+    }
+
+    .print-meta-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 0;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 12px;
+    }
+
+    .print-meta-item {
+        display: flex;
+        flex-direction: column;
+        padding: 8px 12px;
+        border-right: 1px solid #e5e7eb;
+    }
+
+    .print-meta-item:last-child {
+        border-right: none;
+    }
+
+    .print-meta-label {
+        font-size: 8px;
+        font-weight: 700;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 2px;
+    }
+
+    .print-meta-value {
+        font-size: 11px;
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .print-filters-applied {
+        padding: 6px 12px;
+        background: #fef3c7 !important;
+        border: 1px solid #fbbf24;
+        border-radius: 4px;
+        font-size: 10px;
+        color: #92400e;
+        margin-bottom: 10px;
+    }
+
+    .print-summary-bar {
+        display: flex;
+        gap: 0;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+
+    .print-summary-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px 8px;
+        border-right: 1px solid #e5e7eb;
+        background: #f9fafb;
+    }
+
+    .print-summary-item:last-child {
+        border-right: none;
+    }
+
+    .print-summary-item.anomaly {
+        background: #fef2f2;
+    }
+
+    .print-summary-count {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .print-summary-item.anomaly .print-summary-count {
+        color: #dc2626;
+    }
+
+    .print-summary-label {
+        font-size: 9px;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* ---- Table Styles ---- */
+    .logs-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 9px !important;
+    }
+
+    .logs-table th {
+        background: #1e1b4b !important;
+        color: #ffffff !important;
+        font-size: 8px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        padding: 8px 6px !important;
+        border: 1px solid #312e81 !important;
+        white-space: nowrap !important;
+    }
+
+    .logs-table td {
+        padding: 6px !important;
+        border: 1px solid #e5e7eb !important;
+        color: #374151 !important;
+        font-size: 9px !important;
+        background: #fff !important;
+    }
+
+    .logs-table tr:nth-child(even) td {
+        background: #f9fafb !important;
+    }
+
+    .logs-table tr.anomaly-row td {
+        background: #fef2f2 !important;
+    }
+
+    /* Hide Actions column */
+    .logs-table th:last-child,
+    .logs-table td:last-child {
+        display: none !important;
+    }
+
+    /* Badge styles for print */
+    .method-badge {
+        padding: 2px 5px !important;
+        border-radius: 3px !important;
+        font-size: 8px !important;
+        font-weight: 700 !important;
+        border: 1px solid #d1d5db !important;
+        background: #f3f4f6 !important;
+        color: #374151 !important;
+    }
+
+    .status-badge {
+        font-weight: 700 !important;
+    }
+
+    .s-2xx {
+        color: #15803d !important;
+    }
+
+    .s-4xx {
+        color: #c2410c !important;
+    }
+
+    .s-5xx {
+        color: #dc2626 !important;
+    }
+
+    .prediction-badge {
+        padding: 2px 6px !important;
+        border-radius: 3px !important;
+        font-size: 8px !important;
+        font-weight: 700 !important;
+    }
+
+    .prediction-badge.normal {
+        background: #dcfce7 !important;
+        color: #15803d !important;
+        border: 1px solid #86efac !important;
+    }
+
+    .prediction-badge.anomaly {
+        background: #fef2f2 !important;
+        color: #dc2626 !important;
+        border: 1px solid #fca5a5 !important;
+    }
+
+    .threat-type-badge {
+        font-size: 8px !important;
+        padding: 2px 5px !important;
+        border-radius: 3px !important;
+        background: #f3f4f6 !important;
+        color: #374151 !important;
+        border: 1px solid #d1d5db !important;
+    }
+
+    /* ---- Print Footer ---- */
+    .print-footer {
+        margin-top: 24px;
+    }
+
+    .print-confidential {
+        text-align: center;
+        font-size: 9px;
+        color: #92400e;
+        background: #fffbeb !important;
+        border: 1px solid #fde68a;
+        border-radius: 4px;
+        padding: 8px 16px;
+        margin: 12px 0 20px 0;
+    }
+
+    .print-signatures {
+        display: flex;
+        justify-content: space-between;
+        gap: 40px;
+        margin: 32px 0 20px 0;
+    }
+
+    .print-signature-block {
+        flex: 1;
+        text-align: center;
+    }
+
+    .print-signature-line {
+        border-bottom: 1px solid #1f2937;
+        margin-bottom: 6px;
+        height: 40px;
+    }
+
+    .print-signature-block span {
+        font-size: 9px;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .print-footer-bar {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-top: 2px solid #1e1b4b;
+        font-size: 8px;
+        color: #6b7280;
+        margin-top: 8px;
+    }
+
+    /* Page settings */
+    @page {
+        size: A4 landscape;
+        margin: 12mm 10mm;
+    }
+}
